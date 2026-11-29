@@ -1,3 +1,4 @@
+
 package com.stringly.app.chordfeedback.audio
 
 import android.content.Context
@@ -8,26 +9,24 @@ import com.stringly.app.chordfeedback.model.ChordReferenceMetadata
 class ChordReferenceRepository(private val context: Context) {
 
     /**
-     * Checks if a genuine recording audio asset exists in assets.
+     * Checks whether a genuine reference audio asset exists.
+     *
+     * WAV assets are expected to be uncompressed so they can be
+     * accessed consistently through AssetManager.openFd().
      */
     fun isAudioAvailable(chord: ChordDefinition): Boolean {
         return try {
-            val afd = context.assets.openFd(chord.audioAssetPath)
-            afd.close()
-            true
-        } catch (_: Exception) {
-            try {
-                val stream = context.assets.open(chord.audioAssetPath)
-                stream.close()
+            context.assets.openFd(chord.audioAssetPath).use {
                 true
-            } catch (_: Exception) {
-                false
             }
+        } catch (_: Exception) {
+            false
         }
     }
 
     /**
-     * Returns metadata list for all 7 Major chords, flagging audio availability.
+     * Returns metadata for all seven Major chords,
+     * including their audio availability.
      */
     fun getAvailableAudioMetadata(): List<ChordReferenceMetadata> {
         return ChordDefinitions.SEVEN_MAJOR_CHORDS.map { chord ->

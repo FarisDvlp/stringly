@@ -9,6 +9,9 @@ android {
     namespace = "com.stringly.app"
     compileSdk = 35
 
+    androidResources {
+        noCompress += "wav"
+    }
     defaultConfig {
         applicationId = "com.stringly.app"
         minSdk = 26
