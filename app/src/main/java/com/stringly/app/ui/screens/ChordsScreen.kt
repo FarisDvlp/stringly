@@ -61,7 +61,13 @@ fun ChordsScreen() {
             ?: ChordLibraryCatalog.ENTRIES.first()
     }
 
-    var selectedVoicingIndex by remember(activeEntry.id) { mutableIntStateOf(0) }
+    var selectedVoicingIndex by remember(activeEntry.id) {
+        mutableIntStateOf(
+            activeEntry.voicings.indexOfFirst {
+                it.id == activeEntry.defaultVoicingId
+            }.takeIf { it >= 0 } ?: 0
+        )
+    }
 
     val currentVoicing: ChordLibraryVoicing = remember(activeEntry, selectedVoicingIndex) {
         val voicings = activeEntry.voicings
@@ -236,7 +242,7 @@ fun ChordsScreen() {
                         }
 
                         Text(
-                            text = "Bentuk ${selectedVoicingIndex + 1} dari ${activeEntry.voicings.size}",
+                            text = currentVoicing.shapeCounterLabel,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
