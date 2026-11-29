@@ -62,7 +62,7 @@ object ChordDefinitions {
             stringNotes = listOf(
                 GuitarStringNote(6, "E", 2, 4, 82.41f, isMuted = true),
                 GuitarStringNote(5, "A", 2, 9, 110.00f),
-                GuitarStringNote(4, "E", 3, 4, 146.83f),
+                GuitarStringNote(4, "E", 3, 4, 164.81f),
                 GuitarStringNote(3, "A", 3, 9, 220.00f),
                 GuitarStringNote(2, "C#", 4, 1, 277.18f),
                 GuitarStringNote(1, "E", 4, 4, 329.63f)
