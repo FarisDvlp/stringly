@@ -7,30 +7,54 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.stringly.app.chordlibrary.model.ChordBarre
 
 /**
  * Draws a horizontal left-to-right guitar fretboard mirroring a player's POV while playing:
- * - Nut on the left, frets 1..5 progressing left to right
- * - Strings stacked top-to-bottom: E (low, closest to player) -> A -> D -> G -> B -> e (high)
- * [frets] is in standard E-A-D-G-B-e order: -1 = muted (X), 0 = open (O), 1..5 = fretted dot.
+ * - Nut or base-fret boundary on the left, frets progressing left to right
+ * - Strings stacked top-to-bottom: E (low, 6th) -> A -> D -> G -> B -> e (high, 1st)
+ * [frets] is in standard 6th-to-1st string order: -1 = muted (X), 0 = open (O), 1..24 = absolute fret.
+ * [fingerNumbers] optional 6-element list: 0 = open/muted, 1..4 = index, middle, ring, pinky.
+ * [baseFret] starting fret number for diagram (1 for open chords).
+ * [barres] list of barre chord segments.
  */
 @Composable
 fun GuitarFretboardDiagram(
     frets: List<Int>,
     modifier: Modifier = Modifier,
-    showStringLabels: Boolean = true
+    showStringLabels: Boolean = true,
+    fingerNumbers: List<Int>? = null,
+    baseFret: Int = 1,
+    barres: List<ChordBarre> = emptyList()
 ) {
     val lineColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
     val nutColor = MaterialTheme.colorScheme.onSurface
     val dotColor = MaterialTheme.colorScheme.primary
     val innerDotColor = MaterialTheme.colorScheme.onPrimary
+    val textMeasurer = rememberTextMeasurer()
 
-    val fretCount = maxOf(4, frets.maxOrNull() ?: 4).coerceAtMost(5)
-    // Display order top-to-bottom: E (index 0) -> A (1) -> D (2) -> G (3) -> B (4) -> e (5)
+    // Convert absolute frets to diagram-relative positions
+    val safeBaseFret = maxOf(1, baseFret)
+    val relativeFrets = frets.take(6).map { f ->
+        if (f > 0) f - safeBaseFret + 1 else f
+    }
+    val relativeBarreFrets = barres.map { b -> b.fret - safeBaseFret + 1 }
+
+    val maxRelFret = (relativeFrets.filter { it > 0 } + relativeBarreFrets).maxOrNull() ?: 4
+    val fretCount = maxOf(4, maxRelFret).coerceAtMost(5)
+
     val displayStrings = listOf("E", "A", "D", "G", "B", "e")
 
     Column(modifier = modifier) {
@@ -63,26 +87,53 @@ fun GuitarFretboardDiagram(
                     .weight(1f)
                     .fillMaxHeight()
             ) {
-                val nutX = 22.dp.toPx()
+                val nutX = 26.dp.toPx()
                 val rightPadding = 8.dp.toPx()
-                val topPadding = 10.dp.toPx()
-                val bottomPadding = 10.dp.toPx()
+                val topPadding = 12.dp.toPx()
+                val bottomPadding = 12.dp.toPx()
 
                 val boardWidth = size.width - nutX - rightPadding
                 val boardHeight = size.height - topPadding - bottomPadding
                 val stringSpacing = boardHeight / 5f
                 val fretSpacing = boardWidth / fretCount
 
-                // Thick nut on the left
-                drawLine(
-                    color = nutColor,
-                    start = Offset(nutX, topPadding),
-                    end = Offset(nutX, topPadding + boardHeight),
-                    strokeWidth = 4.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
+                // Left boundary: Thick nut if baseFret == 1, or thin line + baseFret label if baseFret > 1
+                if (safeBaseFret == 1) {
+                    drawLine(
+                        color = nutColor,
+                        start = Offset(nutX, topPadding),
+                        end = Offset(nutX, topPadding + boardHeight),
+                        strokeWidth = 4.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                } else {
+                    drawLine(
+                        color = lineColor,
+                        start = Offset(nutX, topPadding),
+                        end = Offset(nutX, topPadding + boardHeight),
+                        strokeWidth = 1.5.dp.toPx()
+                    )
 
-                // Vertical fret bars progressing left to right
+                    // Draw Base Fret Indicator (e.g., "3fr") at top-left
+                    val baseFretText = "${safeBaseFret}fr"
+                    val measuredBaseFret = textMeasurer.measure(
+                        text = baseFretText,
+                        style = TextStyle(
+                            color = dotColor,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                    drawText(
+                        textLayoutResult = measuredBaseFret,
+                        topLeft = Offset(
+                            nutX - measuredBaseFret.size.width - 4.dp.toPx(),
+                            topPadding - 10.dp.toPx()
+                        )
+                    )
+                }
+
+                // Vertical fret bars
                 for (f in 1..fretCount) {
                     val x = nutX + f * fretSpacing
                     drawLine(
@@ -93,7 +144,7 @@ fun GuitarFretboardDiagram(
                     )
                 }
 
-                // 6 horizontal string lines (thickest 'E' at top, thinnest 'e' at bottom)
+                // 6 horizontal string lines
                 for (row in 0 until 6) {
                     val y = topPadding + row * stringSpacing
                     val strokeW = (2.3f - row * 0.24f).dp.toPx()
@@ -105,13 +156,58 @@ fun GuitarFretboardDiagram(
                     )
                 }
 
-                // Draw open (O), muted (X), and fretted finger dots
-                // Map frets[0..5] (E, A, D, G, B, e) directly to row = s (E at top row 0, e at bottom row 5)
-                frets.take(6).forEachIndexed { s, fret ->
-                    val row = s
-                    val y = topPadding + row * stringSpacing
+                // 1. Draw Barres
+                for (barre in barres) {
+                    val relBarreFret = barre.fret - safeBaseFret + 1
+                    if (relBarreFret in 1..fretCount) {
+                        val barreX = nutX + (relBarreFret - 0.5f) * fretSpacing
+                        val s1 = minOf(barre.firstStringIndex, barre.lastStringIndex).coerceIn(0, 5)
+                        val s2 = maxOf(barre.firstStringIndex, barre.lastStringIndex).coerceIn(0, 5)
+                        val topY = topPadding + s1 * stringSpacing
+                        val bottomY = topPadding + s2 * stringSpacing
+
+                        val capsuleRadius = 9.dp.toPx()
+                        val capsuleWidth = capsuleRadius * 2f
+                        val capsuleHeight = (bottomY - topY) + capsuleWidth
+
+                        drawRoundRect(
+                            color = dotColor,
+                            topLeft = Offset(barreX - capsuleRadius, topY - capsuleRadius),
+                            size = Size(capsuleWidth, capsuleHeight),
+                            cornerRadius = CornerRadius(capsuleRadius, capsuleRadius)
+                        )
+
+                        // Draw barre finger number centered on capsule
+                        if (barre.fingerNumber in 1..4) {
+                            val fingerText = "${barre.fingerNumber}"
+                            val measuredFinger = textMeasurer.measure(
+                                text = fingerText,
+                                style = TextStyle(
+                                    color = Color.White,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            )
+                            val centerY = (topY + bottomY) / 2f
+                            drawText(
+                                textLayoutResult = measuredFinger,
+                                topLeft = Offset(
+                                    barreX - measuredFinger.size.width / 2f,
+                                    centerY - measuredFinger.size.height / 2f
+                                )
+                            )
+                        }
+                    }
+                }
+
+                // 2. Draw Open (O), Muted (X), and Fretted Finger Dots
+                frets.take(6).forEachIndexed { s, absFret ->
+                    val y = topPadding + s * stringSpacing
+                    val finger = fingerNumbers?.getOrNull(s) ?: 0
+                    val relFret = relativeFrets.getOrElse(s) { -1 }
+
                     when {
-                        fret < 0 -> {
+                        absFret < 0 -> {
                             val markerX = nutX - 11.dp.toPx()
                             val r = 3.5.dp.toPx()
                             drawLine(
@@ -129,7 +225,7 @@ fun GuitarFretboardDiagram(
                                 cap = StrokeCap.Round
                             )
                         }
-                        fret == 0 -> {
+                        absFret == 0 -> {
                             val markerX = nutX - 11.dp.toPx()
                             drawCircle(
                                 color = nutColor.copy(alpha = 0.75f),
@@ -138,34 +234,67 @@ fun GuitarFretboardDiagram(
                                 style = Stroke(width = 1.8.dp.toPx())
                             )
                         }
-                        fret in 1..fretCount -> {
-                            val dotX = nutX + (fret - 0.5f) * fretSpacing
-                            drawCircle(
-                                color = dotColor,
-                                radius = 8.dp.toPx(),
-                                center = Offset(dotX, y)
-                            )
-                            drawCircle(
-                                color = innerDotColor,
-                                radius = 2.5.dp.toPx(),
-                                center = Offset(dotX, y)
-                            )
+                        relFret in 1..fretCount -> {
+                            // Skip individual dot if string is part of a barre at the EXACT same fret and finger
+                            val coveredByBarre = barres.any { b ->
+                                absFret == b.fret &&
+                                        finger == b.fingerNumber &&
+                                        s in minOf(b.firstStringIndex, b.lastStringIndex)..maxOf(b.firstStringIndex, b.lastStringIndex)
+                            }
+
+                            if (!coveredByBarre) {
+                                val dotX = nutX + (relFret - 0.5f) * fretSpacing
+                                val dotRadius = 9.dp.toPx()
+
+                                drawCircle(
+                                    color = dotColor,
+                                    radius = dotRadius,
+                                    center = Offset(dotX, y)
+                                )
+
+                                if (fingerNumbers != null && finger in 1..4) {
+                                    val fingerText = "$finger"
+                                    val measuredFinger = textMeasurer.measure(
+                                        text = fingerText,
+                                        style = TextStyle(
+                                            color = Color.White,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                    )
+                                    drawText(
+                                        textLayoutResult = measuredFinger,
+                                        topLeft = Offset(
+                                            dotX - measuredFinger.size.width / 2f,
+                                            y - measuredFinger.size.height / 2f
+                                        )
+                                    )
+                                } else if (fingerNumbers == null) {
+                                    // Retain plain-dot appearance when fingerNumbers is null
+                                    drawCircle(
+                                        color = innerDotColor,
+                                        radius = 2.5.dp.toPx(),
+                                        center = Offset(dotX, y)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
         }
 
-        // Fret numbers along the bottom (left to right)
+        // Fret numbers along the bottom (actual absolute fret numbers)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = if (showStringLabels) 38.dp else 22.dp, end = 8.dp, top = 4.dp),
+                .padding(start = if (showStringLabels) 42.dp else 26.dp, end = 8.dp, top = 4.dp),
             horizontalArrangement = Arrangement.SpaceAround
         ) {
             for (f in 1..fretCount) {
+                val actualFretNumber = safeBaseFret + f - 1
                 Text(
-                    text = "$f",
+                    text = "$actualFretNumber",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
