@@ -1,141 +1,190 @@
 package com.stringly.app.chordfeedback.model
 
-enum class EvaluationResult {
+enum class ChordFeedbackStatus {
     CORRECT,
     INCORRECT,
-    UNSUPPORTED,
-    UNCLEAR
+    UNCLEAR,
+    UNSUPPORTED
 }
 
-data class ChordData(
-    val name: String,              // e.g., "A", "B", "C", "D", "E", "F", "G"
-    val fullName: String,          // e.g., "A Major"
-    val rootPitchClass: Int,       // 0=C, 1=C#, 2=D, 3=D#, 4=E, 5=F, 6=F#, 7=G, 8=G#, 9=A, 10=A#, 11=B
-    val thirdPitchClass: Int,      // Major 3rd pitch class
-    val fifthPitchClass: Int,      // Perfect 5th pitch class
-    val pitchClasses: List<Int>,   // List of 3 triad pitch classes
-    val formula: String,           // "1 - 3 - 5"
-    val fingering: String,         // e.g., "x-0-2-2-2-0"
-    val frets: List<Int>,          // e.g., [-1, 0, 2, 2, 2, 0]
-    val stringFrequencies: List<Float>, // Frequencies for played strings
-    val audioAssetName: String     // e.g., "chords/chord_a.wav"
+data class GuitarStringNote(
+    val stringNumber: Int, // 6 (low E2) to 1 (high E4)
+    val noteName: String,  // e.g., "A", "C#", "E"
+    val octave: Int,        // e.g., 2, 3, 4
+    val pitchClass: Int,    // 0=C, 1=C#, 2=D, 3=D#, 4=E, 5=F, 6=F#, 7=G, 8=G#, 9=A, 10=A#, 11=B
+    val frequency: Float,   // Frequency in Hz
+    val isMuted: Boolean = false
 )
 
-data class ChordFeedbackState(
-    val selectedChord: ChordData = ChordConstants.MAJOR_CHORDS[0],
-    val isRecording: Boolean = false,
-    val isPlayingReference: Boolean = false,
-    val result: EvaluationResult = EvaluationResult.UNCLEAR,
+data class ChordVoicing(
+    val fingeringString: String,      // e.g., "x02220"
+    val frets: List<Int>,             // 6 elements for 6th to 1st string (-1 = muted, 0 = open)
+    val stringNotes: List<GuitarStringNote> // 6 elements for 6th to 1st string
+)
+
+data class ChordDefinition(
+    val rootNote: String,             // e.g., "A", "B", "C", "D", "E", "F", "G"
+    val quality: String = "Major",
+    val fullName: String,             // e.g., "A Major"
+    val triadPitchClasses: List<Int>, // e.g., listOf(9, 1, 4) for A Major (A - C# - E)
+    val voicing: ChordVoicing,
+    val audioAssetPath: String        // e.g., "audio/chord_feedback/a_major.wav"
+)
+
+data class ChordReferenceMetadata(
+    val chordName: String,
+    val fullName: String,
+    val assetPath: String,
+    val isAudioAvailable: Boolean
+)
+
+data class ChordDetectionResult(
+    val targetChord: ChordDefinition,
     val detectedChordName: String? = null,
     val triadCompletenessScore: Float = 0f,
     val chordSimilarityScore: Float = 0f,
     val signalQualityScore: Float = 0f,
-    val feedbackMessage: String = "Select a chord and tap Start Practice"
+    val status: ChordFeedbackStatus = ChordFeedbackStatus.UNCLEAR
 )
 
-object ChordConstants {
+object ChordDefinitions {
 
-    // Pitch Class Index Mapping
-    // 0=C, 1=C#, 2=D, 3=D#, 4=E, 5=F, 6=F#, 7=G, 8=G#, 9=A, 10=A#, 11=B
-    val A_MAJOR = ChordData(
-        name = "A",
+    // Pitch Classes: 0=C, 1=C#, 2=D, 3=D#, 4=E, 5=F, 6=F#, 7=G, 8=G#, 9=A, 10=A#, 11=B
+
+    val A_MAJOR = ChordDefinition(
+        rootNote = "A",
         fullName = "A Major",
-        rootPitchClass = 9,   // A
-        thirdPitchClass = 1,  // C#
-        fifthPitchClass = 4,  // E
-        pitchClasses = listOf(9, 1, 4),
-        formula = "1 - 3 - 5 (A - C# - E)",
-        fingering = "x-0-2-2-2-0",
-        frets = listOf(-1, 0, 2, 2, 2, 0),
-        stringFrequencies = listOf(110.00f, 146.83f, 220.00f, 277.18f, 329.63f),
-        audioAssetName = "chords/chord_a.wav"
+        triadPitchClasses = listOf(9, 1, 4), // A - C# - E
+        audioAssetPath = "audio/chord_feedback/a_major.wav",
+        voicing = ChordVoicing(
+            fingeringString = "x02220",
+            frets = listOf(-1, 0, 2, 2, 2, 0),
+            stringNotes = listOf(
+                GuitarStringNote(6, "E", 2, 4, 82.41f, isMuted = true),
+                GuitarStringNote(5, "A", 2, 9, 110.00f),
+                GuitarStringNote(4, "E", 3, 4, 146.83f),
+                GuitarStringNote(3, "A", 3, 9, 220.00f),
+                GuitarStringNote(2, "C#", 4, 1, 277.18f),
+                GuitarStringNote(1, "E", 4, 4, 329.63f)
+            )
+        )
     )
 
-    val B_MAJOR = ChordData(
-        name = "B",
+    val B_MAJOR = ChordDefinition(
+        rootNote = "B",
         fullName = "B Major",
-        rootPitchClass = 11,  // B
-        thirdPitchClass = 3,  // D#
-        fifthPitchClass = 6,  // F#
-        pitchClasses = listOf(11, 3, 6),
-        formula = "1 - 3 - 5 (B - D# - F#)",
-        fingering = "x-2-4-4-4-2",
-        frets = listOf(-1, 2, 4, 4, 4, 2),
-        stringFrequencies = listOf(123.47f, 185.00f, 246.94f, 311.13f, 369.99f),
-        audioAssetName = "chords/chord_b.wav"
+        triadPitchClasses = listOf(11, 3, 6), // B - D# - F#
+        audioAssetPath = "audio/chord_feedback/b_major.wav",
+        voicing = ChordVoicing(
+            fingeringString = "x24442",
+            frets = listOf(-1, 2, 4, 4, 4, 2),
+            stringNotes = listOf(
+                GuitarStringNote(6, "E", 2, 4, 82.41f, isMuted = true),
+                GuitarStringNote(5, "B", 2, 11, 123.47f),
+                GuitarStringNote(4, "F#", 3, 6, 185.00f),
+                GuitarStringNote(3, "B", 3, 11, 246.94f),
+                GuitarStringNote(2, "D#", 4, 3, 311.13f),
+                GuitarStringNote(1, "F#", 4, 6, 369.99f)
+            )
+        )
     )
 
-    val C_MAJOR = ChordData(
-        name = "C",
+    val C_MAJOR = ChordDefinition(
+        rootNote = "C",
         fullName = "C Major",
-        rootPitchClass = 0,   // C
-        thirdPitchClass = 4,  // E
-        fifthPitchClass = 7,  // G
-        pitchClasses = listOf(0, 4, 7),
-        formula = "1 - 3 - 5 (C - E - G)",
-        fingering = "x-3-2-0-1-0",
-        frets = listOf(-1, 3, 2, 0, 1, 0),
-        stringFrequencies = listOf(130.81f, 164.81f, 196.00f, 261.63f, 329.63f),
-        audioAssetName = "chords/chord_c.wav"
+        triadPitchClasses = listOf(0, 4, 7), // C - E - G
+        audioAssetPath = "audio/chord_feedback/c_major.wav",
+        voicing = ChordVoicing(
+            fingeringString = "x32010",
+            frets = listOf(-1, 3, 2, 0, 1, 0),
+            stringNotes = listOf(
+                GuitarStringNote(6, "E", 2, 4, 82.41f, isMuted = true),
+                GuitarStringNote(5, "C", 3, 0, 130.81f),
+                GuitarStringNote(4, "E", 3, 4, 164.81f),
+                GuitarStringNote(3, "G", 3, 7, 196.00f),
+                GuitarStringNote(2, "C", 4, 0, 261.63f),
+                GuitarStringNote(1, "E", 4, 4, 329.63f)
+            )
+        )
     )
 
-    val D_MAJOR = ChordData(
-        name = "D",
+    val D_MAJOR = ChordDefinition(
+        rootNote = "D",
         fullName = "D Major",
-        rootPitchClass = 2,   // D
-        thirdPitchClass = 6,  // F#
-        fifthPitchClass = 9,  // A
-        pitchClasses = listOf(2, 6, 9),
-        formula = "1 - 3 - 5 (D - F# - A)",
-        fingering = "x-x-0-2-3-2",
-        frets = listOf(-1, -1, 0, 2, 3, 2),
-        stringFrequencies = listOf(146.83f, 220.00f, 293.66f, 369.99f),
-        audioAssetName = "chords/chord_d.wav"
+        triadPitchClasses = listOf(2, 6, 9), // D - F# - A
+        audioAssetPath = "audio/chord_feedback/d_major.wav",
+        voicing = ChordVoicing(
+            fingeringString = "xx0232",
+            frets = listOf(-1, -1, 0, 2, 3, 2),
+            stringNotes = listOf(
+                GuitarStringNote(6, "E", 2, 4, 82.41f, isMuted = true),
+                GuitarStringNote(5, "A", 2, 9, 110.00f, isMuted = true),
+                GuitarStringNote(4, "D", 3, 2, 146.83f),
+                GuitarStringNote(3, "A", 3, 9, 220.00f),
+                GuitarStringNote(2, "D", 4, 2, 293.66f),
+                GuitarStringNote(1, "F#", 4, 6, 369.99f)
+            )
+        )
     )
 
-    val E_MAJOR = ChordData(
-        name = "E",
+    val E_MAJOR = ChordDefinition(
+        rootNote = "E",
         fullName = "E Major",
-        rootPitchClass = 4,   // E
-        thirdPitchClass = 8,  // G#
-        fifthPitchClass = 11, // B
-        pitchClasses = listOf(4, 8, 11),
-        formula = "1 - 3 - 5 (E - G# - B)",
-        fingering = "0-2-2-1-0-0",
-        frets = listOf(0, 2, 2, 1, 0, 0),
-        stringFrequencies = listOf(82.41f, 123.47f, 164.81f, 207.65f, 246.94f, 329.63f),
-        audioAssetName = "chords/chord_e.wav"
+        triadPitchClasses = listOf(4, 8, 11), // E - G# - B
+        audioAssetPath = "audio/chord_feedback/e_major.wav",
+        voicing = ChordVoicing(
+            fingeringString = "022100",
+            frets = listOf(0, 2, 2, 1, 0, 0),
+            stringNotes = listOf(
+                GuitarStringNote(6, "E", 2, 4, 82.41f),
+                GuitarStringNote(5, "B", 2, 11, 123.47f),
+                GuitarStringNote(4, "E", 3, 4, 164.81f),
+                GuitarStringNote(3, "G#", 3, 8, 207.65f),
+                GuitarStringNote(2, "B", 3, 11, 246.94f),
+                GuitarStringNote(1, "E", 4, 4, 329.63f)
+            )
+        )
     )
 
-    val F_MAJOR = ChordData(
-        name = "F",
+    val F_MAJOR = ChordDefinition(
+        rootNote = "F",
         fullName = "F Major",
-        rootPitchClass = 5,   // F
-        thirdPitchClass = 9,  // A
-        fifthPitchClass = 0,  // C
-        pitchClasses = listOf(5, 9, 0),
-        formula = "1 - 3 - 5 (F - A - C)",
-        fingering = "1-3-3-2-1-1",
-        frets = listOf(1, 3, 3, 2, 1, 1),
-        stringFrequencies = listOf(87.31f, 130.81f, 174.61f, 220.00f, 261.63f, 349.23f),
-        audioAssetName = "chords/chord_f.wav"
+        triadPitchClasses = listOf(5, 9, 0), // F - A - C
+        audioAssetPath = "audio/chord_feedback/f_major.wav",
+        voicing = ChordVoicing(
+            fingeringString = "133211",
+            frets = listOf(1, 3, 3, 2, 1, 1),
+            stringNotes = listOf(
+                GuitarStringNote(6, "F", 2, 5, 87.31f),
+                GuitarStringNote(5, "C", 3, 0, 130.81f),
+                GuitarStringNote(4, "F", 3, 5, 174.61f),
+                GuitarStringNote(3, "A", 3, 9, 220.00f),
+                GuitarStringNote(2, "C", 4, 0, 261.63f),
+                GuitarStringNote(1, "F", 4, 5, 349.23f)
+            )
+        )
     )
 
-    val G_MAJOR = ChordData(
-        name = "G",
+    val G_MAJOR = ChordDefinition(
+        rootNote = "G",
         fullName = "G Major",
-        rootPitchClass = 7,   // G
-        thirdPitchClass = 11, // B
-        fifthPitchClass = 2,  // D
-        pitchClasses = listOf(7, 11, 2),
-        formula = "1 - 3 - 5 (G - B - D)",
-        fingering = "3-2-0-0-0-3",
-        frets = listOf(3, 2, 0, 0, 0, 3),
-        stringFrequencies = listOf(98.00f, 123.47f, 146.83f, 196.00f, 246.94f, 392.00f),
-        audioAssetName = "chords/chord_g.wav"
+        triadPitchClasses = listOf(7, 11, 2), // G - B - D
+        audioAssetPath = "audio/chord_feedback/g_major.wav",
+        voicing = ChordVoicing(
+            fingeringString = "320003",
+            frets = listOf(3, 2, 0, 0, 0, 3),
+            stringNotes = listOf(
+                GuitarStringNote(6, "G", 2, 7, 98.00f),
+                GuitarStringNote(5, "B", 2, 11, 123.47f),
+                GuitarStringNote(4, "D", 3, 2, 146.83f),
+                GuitarStringNote(3, "G", 3, 7, 196.00f),
+                GuitarStringNote(2, "B", 3, 11, 246.94f),
+                GuitarStringNote(1, "G", 4, 7, 392.00f)
+            )
+        )
     )
 
-    val MAJOR_CHORDS = listOf(
+    val SEVEN_MAJOR_CHORDS = listOf(
         A_MAJOR,
         B_MAJOR,
         C_MAJOR,
@@ -145,8 +194,8 @@ object ChordConstants {
         G_MAJOR
     )
 
-    fun getChordByName(name: String): ChordData? {
-        val clean = name.trim().uppercase()
-        return MAJOR_CHORDS.firstOrNull { it.name.uppercase() == clean || it.fullName.uppercase() == clean }
+    fun getChordByRoot(rootNote: String): ChordDefinition? {
+        val clean = rootNote.trim().uppercase()
+        return SEVEN_MAJOR_CHORDS.firstOrNull { it.rootNote.uppercase() == clean || it.fullName.uppercase() == clean }
     }
 }
