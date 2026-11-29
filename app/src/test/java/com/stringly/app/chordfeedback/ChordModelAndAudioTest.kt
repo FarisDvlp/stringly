@@ -1,110 +1,206 @@
+
 package com.stringly.app.chordfeedback
 
-import com.stringly.app.chordfeedback.audio.ChordWavAssetHelper
-import com.stringly.app.chordfeedback.model.ChordConstants
-import org.junit.Assert.*
+import com.stringly.app.chordfeedback.model.ChordDefinitions
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
+import kotlin.math.pow
 
 class ChordModelAndAudioTest {
 
     @Test
-    fun testSevenMajorChordsMetadata() {
-        val chords = ChordConstants.MAJOR_CHORDS
+    fun `catalog contains exactly seven major chords A through G`() {
+        val chords = ChordDefinitions.SEVEN_MAJOR_CHORDS
+
         assertEquals(7, chords.size)
 
-        // A Major
-        val chordA = ChordConstants.A_MAJOR
-        assertEquals("A", chordA.name)
-        assertEquals(9, chordA.rootPitchClass)   // A
-        assertEquals(1, chordA.thirdPitchClass)  // C#
-        assertEquals(4, chordA.fifthPitchClass)  // E
-        assertEquals(listOf(9, 1, 4), chordA.pitchClasses)
-
-        // B Major
-        val chordB = ChordConstants.B_MAJOR
-        assertEquals("B", chordB.name)
-        assertEquals(11, chordB.rootPitchClass)  // B
-        assertEquals(3, chordB.thirdPitchClass)   // D#
-        assertEquals(6, chordB.fifthPitchClass)   // F#
-
-        // C Major
-        val chordC = ChordConstants.C_MAJOR
-        assertEquals("C", chordC.name)
-        assertEquals(0, chordC.rootPitchClass)   // C
-        assertEquals(4, chordC.thirdPitchClass)  // E
-        assertEquals(7, chordC.fifthPitchClass)  // G
-
-        // D Major
-        val chordD = ChordConstants.D_MAJOR
-        assertEquals("D", chordD.name)
-        assertEquals(2, chordD.rootPitchClass)   // D
-        assertEquals(6, chordD.thirdPitchClass)  // F#
-        assertEquals(9, chordD.fifthPitchClass)  // A
-
-        // E Major
-        val chordE = ChordConstants.E_MAJOR
-        assertEquals("E", chordE.name)
-        assertEquals(4, chordE.rootPitchClass)   // E
-        assertEquals(8, chordE.thirdPitchClass)  // G#
-        assertEquals(11, chordE.fifthPitchClass) // B
-
-        // F Major
-        val chordF = ChordConstants.F_MAJOR
-        assertEquals("F", chordF.name)
-        assertEquals(5, chordF.rootPitchClass)   // F
-        assertEquals(9, chordF.thirdPitchClass)  // A
-        assertEquals(0, chordF.fifthPitchClass)  // C
-
-        // G Major
-        val chordG = ChordConstants.G_MAJOR
-        assertEquals("G", chordG.name)
-        assertEquals(7, chordG.rootPitchClass)   // G
-        assertEquals(11, chordG.thirdPitchClass) // B
-        assertEquals(2, chordG.fifthPitchClass)  // D
+        assertEquals(
+            listOf("A", "B", "C", "D", "E", "F", "G"),
+            chords.map { it.rootNote }
+        )
     }
 
     @Test
-    fun testGetChordByName() {
-        assertNotNull(ChordConstants.getChordByName("A"))
-        assertNotNull(ChordConstants.getChordByName("A Major"))
-        assertNotNull(ChordConstants.getChordByName("c major"))
-        assertNotNull(ChordConstants.getChordByName("G"))
-        assertNull(ChordConstants.getChordByName("Am")) // Minor not in MVP
-        assertNull(ChordConstants.getChordByName("C7"))
+    fun `all major chords have correct triad pitch classes`() {
+
+        val expectedTriads = mapOf(
+            "A" to listOf(9, 1, 4),
+            "B" to listOf(11, 3, 6),
+            "C" to listOf(0, 4, 7),
+            "D" to listOf(2, 6, 9),
+            "E" to listOf(4, 8, 11),
+            "F" to listOf(5, 9, 0),
+            "G" to listOf(7, 11, 2)
+        )
+
+        ChordDefinitions.SEVEN_MAJOR_CHORDS.forEach { chord ->
+
+            val expected = expectedTriads.getValue(chord.rootNote)
+
+            assertEquals(
+                "Triad tidak sesuai untuk ${chord.fullName}",
+                expected,
+                chord.triadPitchClasses
+            )
+
+            val soundingPitchClasses = chord.voicing.stringNotes
+                .filterNot { it.isMuted }
+                .map { it.pitchClass }
+                .toSet()
+
+            assertEquals(
+                "Nada yang dibunyikan tidak sesuai untuk ${chord.fullName}",
+                expected.toSet(),
+                soundingPitchClasses
+            )
+        }
     }
 
     @Test
-    fun testWavAudioDataGenerationAndFileCreation() {
-        for (chord in ChordConstants.MAJOR_CHORDS) {
-            val wavBytes = ChordWavAssetHelper.generateChordWavData(chord)
-            assertTrue(wavBytes.size > 44) // Must have header (44 bytes) + audio data
+    fun `all chord voicings have correct fingering and string data`() {
 
-            // Check RIFF header 'R' 'I' 'F' 'F'
-            assertEquals('R'.code.toByte(), wavBytes[0])
-            assertEquals('I'.code.toByte(), wavBytes[1])
-            assertEquals('F'.code.toByte(), wavBytes[2])
-            assertEquals('F'.code.toByte(), wavBytes[3])
+        val expectedFingerings = mapOf(
+            "A" to "x02220",
+            "B" to "x24442",
+            "C" to "x32010",
+            "D" to "xx0232",
+            "E" to "022100",
+            "F" to "133211",
+            "G" to "320003"
+        )
 
-            // Check 'W' 'A' 'V' 'E'
-            assertEquals('W'.code.toByte(), wavBytes[8])
-            assertEquals('A'.code.toByte(), wavBytes[9])
-            assertEquals('V'.code.toByte(), wavBytes[10])
-            assertEquals('E'.code.toByte(), wavBytes[11])
+        ChordDefinitions.SEVEN_MAJOR_CHORDS.forEach { chord ->
+
+            val voicing = chord.voicing
+
+            assertEquals(
+                expectedFingerings.getValue(chord.rootNote),
+                voicing.fingeringString
+            )
+
+            assertEquals(6, voicing.frets.size)
+            assertEquals(6, voicing.stringNotes.size)
+
+            val expectedFrets = voicing.fingeringString.map { char ->
+                if (char == 'x' || char == 'X') {
+                    -1
+                } else {
+                    char.digitToInt()
+                }
+            }
+
+            assertEquals(
+                "Fret tidak sesuai untuk ${chord.fullName}",
+                expectedFrets,
+                voicing.frets
+            )
+
+            assertEquals(
+                (6 downTo 1).toList(),
+                voicing.stringNotes.map { it.stringNumber }
+            )
+
+            assertEquals(
+                voicing.frets.map { it == -1 },
+                voicing.stringNotes.map { it.isMuted }
+            )
         }
+    }
 
-        // Ensure WAV files exist in app/src/main/assets/chords/
-        val assetsChordsDir = File("src/main/assets/chords")
-        if (!assetsChordsDir.exists()) {
-            assetsChordsDir.mkdirs()
-        }
-        ChordWavAssetHelper.ensureWavFilesExist(assetsChordsDir, ChordConstants.MAJOR_CHORDS)
+    @Test
+    fun `get chord by root name or full name`() {
 
-        for (chord in ChordConstants.MAJOR_CHORDS) {
-            val fileName = chord.audioAssetName.substringAfterLast("/")
-            val file = File(assetsChordsDir, fileName)
-            assertTrue(file.exists())
-            assertTrue(file.length() > 44)
+        assertEquals(
+            "A",
+            ChordDefinitions.getChordByRoot("A")?.rootNote
+        )
+
+        assertEquals(
+            "A",
+            ChordDefinitions.getChordByRoot("A Major")?.rootNote
+        )
+
+        assertEquals(
+            "C",
+            ChordDefinitions.getChordByRoot("c major")?.rootNote
+        )
+
+        assertEquals(
+            "G",
+            ChordDefinitions.getChordByRoot("G")?.rootNote
+        )
+    }
+
+    @Test
+    fun `unsupported chord qualities are not included`() {
+
+        assertNull(
+            ChordDefinitions.getChordByRoot("Am")
+        )
+
+        assertNull(
+            ChordDefinitions.getChordByRoot("C7")
+        )
+
+        assertFalse(
+            ChordDefinitions.SEVEN_MAJOR_CHORDS.any {
+                it.quality != "Major"
+            }
+        )
+    }
+
+    @Test
+    fun `all chords have correctly assigned audio asset paths`() {
+
+        val expectedPaths = listOf(
+            "audio/chord_feedback/a_major.wav",
+            "audio/chord_feedback/b_major.wav",
+            "audio/chord_feedback/c_major.wav",
+            "audio/chord_feedback/d_major.wav",
+            "audio/chord_feedback/e_major.wav",
+            "audio/chord_feedback/f_major.wav",
+            "audio/chord_feedback/g_major.wav"
+        )
+
+        val actualPaths = ChordDefinitions.SEVEN_MAJOR_CHORDS
+            .map { it.audioAssetPath }
+
+        assertEquals(expectedPaths, actualPaths)
+
+        assertTrue(actualPaths.all { it.endsWith(".wav") })
+    }
+
+    @Test
+    fun allChordNoteFrequenciesMatchTheirPitchClassesAndOctaves() {
+        val chordRoots = listOf("A", "B", "C", "D", "E", "F", "G")
+
+        chordRoots.forEach { root ->
+            val chord = ChordDefinitions.getChordByRoot(root)
+
+            assertNotNull("Chord $root should exist", chord)
+
+            chord!!.voicing.stringNotes
+                .filter { !it.isMuted }
+                .forEach { note ->
+
+                    val midiNote =
+                        (note.octave + 1) * 12 + note.pitchClass
+
+                    val expectedFrequency =
+                        440.0 * 2.0.pow((midiNote - 69) / 12.0)
+
+                    assertEquals(
+                        "Frequency mismatch in ${chord.fullName}, " +
+                                "string ${note.stringNumber}",
+                        expectedFrequency.toFloat(),
+                        note.frequency,
+                        0.5f
+                    )
+                }
         }
     }
 }
