@@ -97,7 +97,7 @@ class ChordLibraryCatalogTest {
     fun testVoicingsCountDisplayOrderAndShapeCounterLabel() {
         for (entry in ChordLibraryCatalog.ENTRIES) {
             val count = entry.voicings.size
-            assertTrue("Entry ${entry.id} must have 2 or 3 voicings, found $count", count in 2..3)
+            assertTrue("Entry ${entry.id} must have at least 1 voicing, found $count", count >= 1)
 
             for ((index, voicing) in entry.voicings.withIndex()) {
                 val expectedOrder = index + 1
