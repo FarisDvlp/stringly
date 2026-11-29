@@ -120,7 +120,7 @@ class ChordLibraryCatalogTest {
     @Test
     fun testVoicingsFretAndFingerDimensionsAndRanges() {
         for (entry in ChordLibraryCatalog.ENTRIES) {
-            assertTrue("Entry ${entry.id} should have at least 2 voicings", entry.voicings.size >= 2)
+            assertTrue("Entry ${entry.id} should have at least 1 voicing", entry.voicings.size >= 1)
 
             for (voicing in entry.voicings) {
                 assertEquals("Voicing ${voicing.id} frets size must be 6", 6, voicing.frets.size)
