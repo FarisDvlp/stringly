@@ -1,20 +1,18 @@
 # ChordFeedback Stage 2 — Audio Dry-Run Analysis Report
 **Project:** Stringly Android Application (Kotlin & Jetpack Compose)  
-**Phase:** Stage 2 — Audio Processing Correction (Dry-Run Mode)  
+**Phase:** Stage 2 — Audio Processing Refinement (Phase 1B Dry-Run)  
 **Status:** Complete Analysis — ZERO WAV Files Written or Overwritten (100% Read-Only)  
 
 ---  
 
 ## 1. Executive Summary
 
-### Previous Logical Bug Identified:
-In the previous script, when scanning backwards for trailing silence, if an above-threshold window was encountered before accumulating 250ms of quiet, the algorithm reset its counter and **continued scanning further backwards into the middle/beginning of the recording**. This caused it to skip over loud guitar audio and incorrectly identify leading silence as trailing silence. Subsequently, a 3-second minimum duration safeguard was hit, forcing chords D, E, F, G to exactly 3.0 seconds.
-
-### Corrected Contiguous Algorithm:
-The algorithm now scans backwards starting from the **VERY LAST RMS window** and **STOPS IMMEDIATELY at the first above-threshold window**. It counts only the contiguous near-silent windows directly connected to the endpoint of the file. If no contiguous trailing quiet region $\ge 250$ms exists, it explicitly reports that no safe automatic cutoff was detected and recommends preserving the original endpoint.
-
-### Dry-Run Mode Guarantee:
-This dry-run execution analyzed the master original files in `tools/audio_source/chord_feedback_original/` and **wrote ZERO WAV files**. Runtime assets in `app/src/main/assets/audio/chord_feedback/` were **NOT modified**.
+### Corrections & Refinements Applied:
+1. **Exact Sample-Based Duration Calculation**: Fixed RMS window duration calculation to use sample-exact indexing `(total_samples - quiet_start_sample) / framerate`, accounting for partial final windows and preventing false cutoff overestimation.
+2. **Strict Pre-Attack Noise Floor Reliability**: Enforced robust statistical criteria ($\ge 20$ windows and $\ge 400$ms pre-attack duration). Arbitrary numerical fallbacks were removed. Noise-derived threshold candidates are explicitly marked `UNAVAILABLE` when pre-attack duration is insufficient.
+3. **Removed Arbitrary Threshold Floors**: Removed hardcoded threshold floors. Candidates 1 & 2 use pure $3\times$ and $5\times$ 95th-percentile noise, while Candidates 3 & 4 evaluate $1.0\%$ and $2.5\%$ peak RMS independently.
+4. **Separated Fade-Out Analysis**: Fade-out alternatives (50, 100, 150, 250ms) are evaluated **ONLY** for qualifying trailing-silence candidates. No automatic fade is forced over natural guitar sustain.
+5. **Dry-Run Mode Guarantee**: Read master original WAV files exclusively. **ZERO WAV files written, overwritten, or modified**.
 
 ---  
 
@@ -32,119 +30,145 @@ This dry-run execution analyzed the master original files in `tools/audio_source
 
 ---  
 
-## 3. Individual Pre-Attack Noise Floor & Attack Analysis
+## 3. Individual Attack & Pre-Attack Noise Floor Analysis
 
-| Chord | Attack Time | Leading Trim Candidate | Pre-Attack Median RMS | Pre-Attack 95th RMS | Peak RMS | Noise Floor Reliability |
-|---|---:|---:|---:|---:|---:|---|
-| **A Major** | 0.78s | 0.77s | 3.15 | 4.5 | 3413.89 | Reliable |
-| **B Major** | 0.88s | 0.87s | 4.76 | 5.72 | 3100.14 | Reliable |
-| **C Major** | 0.86s | 0.85s | 6.01 | 8.81 | 3405.6 | Reliable |
-| **D Major** | 0.92s | 0.91s | 2.95 | 25.58 | 3032.25 | Reliable |
-| **E Major** | 0.88s | 0.87s | 15.11 | 18.19 | 2843.0 | Reliable |
-| **F Major** | 0.78s | 0.77s | 1.44 | 10.97 | 2847.99 | Reliable |
-| **G Major** | 0.8s | 0.79s | 5.48 | 10.1 | 3086.04 | Reliable |
+| Chord | Attack Time | Leading Trim Candidate | Pre-Attack Windows | Pre-Attack Duration | Noise Median RMS | Noise 95th RMS | Noise Max RMS | Peak RMS | Noise Floor Reliability |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **A Major** | 0.78s | 0.77s | 39 | 0.78s | 3.15 | 4.24 | 16.79 | 3413.89 | **RELIABLE** |
+| **B Major** | 0.88s | 0.87s | 44 | 0.88s | 4.71 | 5.7 | 45.45 | 3100.14 | **RELIABLE** |
+| **C Major** | 0.86s | 0.85s | 43 | 0.86s | 6.01 | 8.8 | 36.35 | 3405.6 | **RELIABLE** |
+| **D Major** | 0.92s | 0.91s | 46 | 0.92s | 2.93 | 24.14 | 38.65 | 3032.25 | **RELIABLE** |
+| **E Major** | 0.88s | 0.87s | 44 | 0.88s | 15.04 | 18.16 | 33.21 | 2843.0 | **RELIABLE** |
+| **F Major** | 0.78s | 0.77s | 39 | 0.78s | 1.44 | 7.44 | 17.56 | 2847.99 | **RELIABLE** |
+| **G Major** | 0.8s | 0.79s | 40 | 0.8s | 5.4 | 10.01 | 13.65 | 3086.04 | **RELIABLE** |
 
 ---  
 
-## 4. Trailing-Silence Analysis Across Candidate Thresholds
+## 4. All Threshold Candidate Results
 
 ### Candidate 1 (3x 95th Noise)
 
 | Chord | Threshold RMS | % of Peak RMS | Contiguous Quiet Duration | 250ms Met? | Candidate Cutoff | Candidate Playback Duration |
 |---|---:|---:|---:|---|---:|---:|
-| **A Major** | 15.0 | 0.44% | 0.08s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.02s (full) |
-| **B Major** | 17.17 | 0.55% | 0.06s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
-| **C Major** | 26.42 | 0.78% | 0.12s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.94s (full) |
-| **D Major** | 76.73 | 2.53% | 0.2s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.879999999999999s (full) |
-| **E Major** | 54.58 | 1.92% | 0.14s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
-| **F Major** | 32.91 | 1.16% | 0.08s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 8.870000000000001s (full) |
-| **G Major** | 30.3 | 0.98% | 0.08s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.0s (full) |
+| **A Major** | 12.73 | 0.37% | 0.05s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.02s (full) |
+| **B Major** | 17.1 | 0.55% | 0.05s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
+| **C Major** | 26.4 | 0.78% | 0.11s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.94s (full) |
+| **D Major** | 72.42 | 2.39% | 0.13s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.879999999999999s (full) |
+| **E Major** | 54.48 | 1.92% | 0.13s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
+| **F Major** | 22.32 | 0.78% | 0.04s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 8.870000000000001s (full) |
+| **G Major** | 30.02 | 0.97% | 0.07s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.0s (full) |
 
 ### Candidate 2 (5x 95th Noise)
 
 | Chord | Threshold RMS | % of Peak RMS | Contiguous Quiet Duration | 250ms Met? | Candidate Cutoff | Candidate Playback Duration |
 |---|---:|---:|---:|---|---:|---:|
-| **A Major** | 25.0 | 0.73% | 0.12s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.02s (full) |
-| **B Major** | 28.62 | 0.92% | 0.08s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
-| **C Major** | 44.04 | 1.29% | 0.24s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.94s (full) |
-| **D Major** | 127.89 | 4.22% | 0.28s | YES | 11.52s | 10.61s |
-| **E Major** | 90.97 | 3.2% | 0.24s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
-| **F Major** | 54.85 | 1.93% | 0.12s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 8.870000000000001s (full) |
-| **G Major** | 50.5 | 1.64% | 0.12s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.0s (full) |
+| **A Major** | 21.22 | 0.62% | 0.09s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.02s (full) |
+| **B Major** | 28.5 | 0.92% | 0.07s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
+| **C Major** | 43.99 | 1.29% | 0.23s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.94s (full) |
+| **D Major** | 120.7 | 3.98% | 0.27s | YES | 11.52s | 10.61s |
+| **E Major** | 90.8 | 3.19% | 0.23s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
+| **F Major** | 37.2 | 1.31% | 0.06s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 8.870000000000001s (full) |
+| **G Major** | 50.03 | 1.62% | 0.11s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.0s (full) |
 
 ### Candidate 3 (1.0% Peak RMS)
 
 | Chord | Threshold RMS | % of Peak RMS | Contiguous Quiet Duration | 250ms Met? | Candidate Cutoff | Candidate Playback Duration |
 |---|---:|---:|---:|---|---:|---:|
-| **A Major** | 34.14 | 1.0% | 0.16s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.02s (full) |
-| **B Major** | 31.0 | 1.0% | 0.1s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
-| **C Major** | 34.06 | 1.0% | 0.18s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.94s (full) |
-| **D Major** | 30.32 | 1.0% | 0.06s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.879999999999999s (full) |
-| **E Major** | 28.43 | 1.0% | 0.08s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
-| **F Major** | 28.48 | 1.0% | 0.06s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 8.870000000000001s (full) |
-| **G Major** | 30.86 | 1.0% | 0.08s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.0s (full) |
+| **A Major** | 34.14 | 1.0% | 0.15s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.02s (full) |
+| **B Major** | 31.0 | 1.0% | 0.09s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
+| **C Major** | 34.06 | 1.0% | 0.17s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.94s (full) |
+| **D Major** | 30.32 | 1.0% | 0.05s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.879999999999999s (full) |
+| **E Major** | 28.43 | 1.0% | 0.07s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
+| **F Major** | 28.48 | 1.0% | 0.04s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 8.870000000000001s (full) |
+| **G Major** | 30.86 | 1.0% | 0.07s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.0s (full) |
 
 ### Candidate 4 (2.5% Peak RMS)
 
 | Chord | Threshold RMS | % of Peak RMS | Contiguous Quiet Duration | 250ms Met? | Candidate Cutoff | Candidate Playback Duration |
 |---|---:|---:|---:|---|---:|---:|
-| **A Major** | 85.35 | 2.5% | 0.38s | YES | 11.42s | 10.65s |
-| **B Major** | 77.5 | 2.5% | 0.24s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
-| **C Major** | 85.14 | 2.5% | 0.38s | YES | 11.42s | 10.57s |
-| **D Major** | 75.81 | 2.5% | 0.14s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.879999999999999s (full) |
-| **E Major** | 71.08 | 2.5% | 0.18s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
-| **F Major** | 71.2 | 2.5% | 0.14s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 8.870000000000001s (full) |
-| **G Major** | 77.15 | 2.5% | 0.16s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.0s (full) |
+| **A Major** | 85.35 | 2.5% | 0.37s | YES | 11.42s | 10.65s |
+| **B Major** | 77.5 | 2.5% | 0.23s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
+| **C Major** | 85.14 | 2.5% | 0.37s | YES | 11.42s | 10.57s |
+| **D Major** | 75.81 | 2.5% | 0.13s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.879999999999999s (full) |
+| **E Major** | 71.08 | 2.5% | 0.17s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 10.92s (full) |
+| **F Major** | 71.2 | 2.5% | 0.12s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 8.870000000000001s (full) |
+| **G Major** | 77.15 | 2.5% | 0.15s | NO | NO SAFE AUTOMATIC CUTOFF DETECTED — PRESERVE ORIGINAL ENDPOINT | 11.0s (full) |
 
 ---  
 
-## 5. Individual Audio Recommendations
+## 5. Fade-Out Candidate Analysis (For Qualifying Cutoff Candidates)
+
+| Chord | Qualifying Candidate | Fade Duration | Fade Start Time | Proposed Cutoff | Fade Start RMS | Fade Start % Peak | Overlaps Above-Threshold Signal? |
+|---|---|---:|---:|---:|---:|---:|---|
+| **A Major** | Candidate 4 (2.5% Peak RMS) | 50ms | 11.37s | 11.42s | 93.6 | 2.74% | YES (Fade starts while signal > thresh) |
+| **A Major** | Candidate 4 (2.5% Peak RMS) | 100ms | 11.32s | 11.42s | 102.47 | 3.0% | YES (Fade starts while signal > thresh) |
+| **A Major** | Candidate 4 (2.5% Peak RMS) | 150ms | 11.27s | 11.42s | 102.08 | 2.99% | YES (Fade starts while signal > thresh) |
+| **A Major** | Candidate 4 (2.5% Peak RMS) | 250ms | 11.17s | 11.42s | 103.02 | 3.02% | YES (Fade starts while signal > thresh) |
+| **C Major** | Candidate 4 (2.5% Peak RMS) | 50ms | 11.37s | 11.42s | 85.77 | 2.52% | YES (Fade starts while signal > thresh) |
+| **C Major** | Candidate 4 (2.5% Peak RMS) | 100ms | 11.32s | 11.42s | 99.98 | 2.94% | YES (Fade starts while signal > thresh) |
+| **C Major** | Candidate 4 (2.5% Peak RMS) | 150ms | 11.27s | 11.42s | 107.82 | 3.17% | YES (Fade starts while signal > thresh) |
+| **C Major** | Candidate 4 (2.5% Peak RMS) | 250ms | 11.17s | 11.42s | 111.21 | 3.27% | YES (Fade starts while signal > thresh) |
+| **D Major** | Candidate 2 (5x 95th Noise) | 50ms | 11.47s | 11.52s | 130.06 | 4.29% | YES (Fade starts while signal > thresh) |
+| **D Major** | Candidate 2 (5x 95th Noise) | 100ms | 11.42s | 11.52s | 198.25 | 6.54% | YES (Fade starts while signal > thresh) |
+| **D Major** | Candidate 2 (5x 95th Noise) | 150ms | 11.37s | 11.52s | 192.12 | 6.34% | YES (Fade starts while signal > thresh) |
+| **D Major** | Candidate 2 (5x 95th Noise) | 250ms | 11.27s | 11.52s | 208.33 | 6.87% | YES (Fade starts while signal > thresh) |
+
+---  
+
+## 6. Individual Chord Recommendations
 
 ### A Major (`guitar_chord_A_major.wav`):
-- **Leading Silence**: Remove 0.77s leading silence (attack occurs at 0.78s; 10ms pre-roll retained).
-- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until end of file (11.79s).
-- **Fade-out**: Apply 250ms smooth cosine fade-out immediately preceding the selected cutoff point.
-- **Manual Review**: Recommended to physically listen to confirm natural decay sustain.
+- **Leading Trim**: Suitable to remove 0.77s leading silence (attack occurs at 0.78s; 10ms pre-roll retained).
+- **Noise Floor Estimate**: Reliable (95th noise RMS = 4.24).
+- **Trailing Silence**: Contiguous trailing quiet of 0.37s detected under Candidate 4 (2.5% Peak RMS) (85.35 RMS). Candidate cutoff: **11.42s** (playback duration: **10.65s**).
+- **Fade Options**: Evaluate 100ms or 150ms fade-out ending at 11.42s.
+- **Manual Review**: Recommended to physically listen on device to confirm natural decay sustain.
 
 ### B Major (`guitar_chord_B_major.wav`):
-- **Leading Silence**: Remove 0.87s leading silence (attack occurs at 0.88s; 10ms pre-roll retained).
-- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until end of file (11.79s).
-- **Fade-out**: Apply 250ms smooth cosine fade-out immediately preceding the selected cutoff point.
-- **Manual Review**: Recommended to physically listen to confirm natural decay sustain.
+- **Leading Trim**: Suitable to remove 0.87s leading silence (attack occurs at 0.88s; 10ms pre-roll retained).
+- **Noise Floor Estimate**: Reliable (95th noise RMS = 5.7).
+- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until original endpoint (11.79s).
+- **Fade Options**: No automatic fade recommendation available. Preserve original endpoint pending manual listening review.
+- **Manual Review**: Recommended to physically listen on device to confirm natural decay sustain.
 
 ### C Major (`guitar_chord_C_major.wav`):
-- **Leading Silence**: Remove 0.85s leading silence (attack occurs at 0.86s; 10ms pre-roll retained).
-- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until end of file (11.79s).
-- **Fade-out**: Apply 250ms smooth cosine fade-out immediately preceding the selected cutoff point.
-- **Manual Review**: Recommended to physically listen to confirm natural decay sustain.
+- **Leading Trim**: Suitable to remove 0.85s leading silence (attack occurs at 0.86s; 10ms pre-roll retained).
+- **Noise Floor Estimate**: Reliable (95th noise RMS = 8.8).
+- **Trailing Silence**: Contiguous trailing quiet of 0.37s detected under Candidate 4 (2.5% Peak RMS) (85.14 RMS). Candidate cutoff: **11.42s** (playback duration: **10.57s**).
+- **Fade Options**: Evaluate 100ms or 150ms fade-out ending at 11.42s.
+- **Manual Review**: Recommended to physically listen on device to confirm natural decay sustain.
 
 ### D Major (`guitar_chord_D_major.wav`):
-- **Leading Silence**: Remove 0.91s leading silence (attack occurs at 0.92s; 10ms pre-roll retained).
-- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until end of file (11.79s).
-- **Fade-out**: Apply 250ms smooth cosine fade-out immediately preceding the selected cutoff point.
-- **Manual Review**: Recommended to physically listen to confirm natural decay sustain.
+- **Leading Trim**: Suitable to remove 0.91s leading silence (attack occurs at 0.92s; 10ms pre-roll retained).
+- **Noise Floor Estimate**: Reliable (95th noise RMS = 24.14).
+- **Trailing Silence**: Contiguous trailing quiet of 0.27s detected under Candidate 2 (5x 95th Noise) (120.7 RMS). Candidate cutoff: **11.52s** (playback duration: **10.61s**).
+- **Fade Options**: Evaluate 100ms or 150ms fade-out ending at 11.52s.
+- **Manual Review**: Recommended to physically listen on device to confirm natural decay sustain.
 
 ### E Major (`guitar_chord_E_major.wav`):
-- **Leading Silence**: Remove 0.87s leading silence (attack occurs at 0.88s; 10ms pre-roll retained).
-- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until end of file (11.79s).
-- **Fade-out**: Apply 250ms smooth cosine fade-out immediately preceding the selected cutoff point.
-- **Manual Review**: Recommended to physically listen to confirm natural decay sustain.
+- **Leading Trim**: Suitable to remove 0.87s leading silence (attack occurs at 0.88s; 10ms pre-roll retained).
+- **Noise Floor Estimate**: Reliable (95th noise RMS = 18.16).
+- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until original endpoint (11.79s).
+- **Fade Options**: No automatic fade recommendation available. Preserve original endpoint pending manual listening review.
+- **Manual Review**: Recommended to physically listen on device to confirm natural decay sustain.
 
 ### F Major (`guitar_chord_F_major.wav`):
-- **Leading Silence**: Remove 0.77s leading silence (attack occurs at 0.78s; 10ms pre-roll retained).
-- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until end of file (9.64s).
-- **Fade-out**: Apply 250ms smooth cosine fade-out immediately preceding the selected cutoff point.
-- **Manual Review**: Recommended to physically listen to confirm natural decay sustain.
+- **Leading Trim**: Suitable to remove 0.77s leading silence (attack occurs at 0.78s; 10ms pre-roll retained).
+- **Noise Floor Estimate**: Reliable (95th noise RMS = 7.44).
+- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until original endpoint (9.64s).
+- **Fade Options**: No automatic fade recommendation available. Preserve original endpoint pending manual listening review.
+- **Manual Review**: Recommended to physically listen on device to confirm natural decay sustain.
 
 ### G Major (`guitar_chord_G_major.wav`):
-- **Leading Silence**: Remove 0.79s leading silence (attack occurs at 0.8s; 10ms pre-roll retained).
-- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until end of file (11.79s).
-- **Fade-out**: Apply 250ms smooth cosine fade-out immediately preceding the selected cutoff point.
-- **Manual Review**: Recommended to physically listen to confirm natural decay sustain.
+- **Leading Trim**: Suitable to remove 0.79s leading silence (attack occurs at 0.8s; 10ms pre-roll retained).
+- **Noise Floor Estimate**: Reliable (95th noise RMS = 10.01).
+- **Trailing Silence**: No contiguous trailing quiet region $\ge 250$ms detected at endpoint. **Recommendation**: Preserve full natural decay until original endpoint (11.79s).
+- **Fade Options**: No automatic fade recommendation available. Preserve original endpoint pending manual listening review.
+- **Manual Review**: Recommended to physically listen on device to confirm natural decay sustain.
 
 ---  
 
-## 6. Internal Algorithm Validation Results
+## 7. Synthetic Validation Results
 
 | Synthetic Test Scenario | Result | Status |
 |---|---|---|
@@ -152,11 +176,12 @@ This dry-run execution analyzed the master original files in `tools/audio_source
 | **Test B (Insufficient trailing silence rejected)** | PASS | **PASSED** |
 | **Test C (Valid contiguous trailing silence detected)** | PASS | **PASSED** |
 | **Test D (Loud window interrupts earlier quiet)** | PASS | **PASSED** |
+| **Test E (Sample-exact partial final window duration)** | PASS | **PASSED** |
 
 ---  
 
-## 7. Proposed Next Actions (Awaiting User Approval)
+## 8. Approval Required Before WAV Processing
 
-1. **Review Cutoff Criteria**: Approve whether to use Candidate 1 (Adaptive Noise Floor 3x 95th) or Candidate 3 (Conservative 1.0% Peak) or preserve full endpoints.
-2. **Apply Optimization**: Upon explicit user approval, run audio processing to update runtime assets in `app/src/main/assets/audio/chord_feedback/`.
-3. **Physical Device Listening**: Verify playback quality on physical device.
+1. **Leading Silence Trim Approval**: Confirm removing ~0.77s–0.91s leading silence across all 7 chords for instant playback response.
+2. **Trailing Decay Cutoff Approval**: Confirm whether to preserve full natural decay endpoints (~10.8s for A, B, C, D, E, G; 8.8s for F) or apply candidate cutoffs.
+3. **WAV File Generation Approval**: Wait for explicit user confirmation before writing optimized WAV files to `app/src/main/assets/audio/chord_feedback/`.
