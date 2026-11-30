@@ -42,7 +42,7 @@ class ChordReferencePlayer(
      * Returns Result.success(Unit) if asynchronous preparation is initiated successfully,
      * or Result.failure if the recording is missing or data source setup fails.
      *
-     * Observe [playbackState] via StateFlow for reactive UI updates (IDLE, PREPARING, PLAYING, COMPLETED, STOPPED, ERROR).
+     * Observe [playbackState] via StateFlow for reactive UI updates (IDLE, PREPARING, PLAYING, ERROR).
      */
     fun playReference(chord: ChordDefinition): Result<Unit> {
         stop()
@@ -114,7 +114,7 @@ class ChordReferencePlayer(
                         mediaPlayer = null
                         isPlaying = false
                         _playbackState.value = ReferencePlaybackState(
-                            status = ReferencePlaybackStatus.COMPLETED,
+                            status = ReferencePlaybackStatus.IDLE,
                             chord = chord
                         )
                     }
@@ -179,7 +179,7 @@ class ChordReferencePlayer(
         }
 
         _playbackState.value = ReferencePlaybackState(
-            status = ReferencePlaybackStatus.STOPPED,
+            status = ReferencePlaybackStatus.IDLE,
             chord = currentChord
         )
     }
