@@ -6,6 +6,7 @@ import com.stringly.app.chordfeedback.dsp.ChromaExtractor
 import com.stringly.app.chordfeedback.model.ChordDefinition
 import com.stringly.app.chordfeedback.model.ChordDefinitions
 import com.stringly.app.chordfeedback.model.ChordDetectionResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -16,12 +17,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.coroutineContext
 
 data class PipelineStatusState(
     val isCollecting: Boolean = false,
     val processedWindowCount: Long = 0L,
     val latestResult: ChordDetectionResult? = null,
-    val lastProcessedSampleRate: Int = 44100,
+    val lastProcessedSampleRate: Int = -1,
     val discontinuityCount: Long = 0L,
     val processingError: String? = null
 )
@@ -53,12 +55,20 @@ class ChordFeedbackAudioPipeline(
 
     /**
      * Updates the current target [ChordDefinition] for live classification.
+     * Clears stale [ChordDetectionResult] so UI immediately displays AWAITING AUDIO
+     * until a new window is evaluated against the new target.
      */
     fun setTargetChord(target: ChordDefinition) {
         require(ChordDefinitions.SEVEN_MAJOR_CHORDS.any { it.rootNote.equals(target.rootNote, ignoreCase = true) }) {
             "Target chord '${target.fullName}' is not among the seven supported Major chords (A-G)"
         }
-        currentTargetChord = target
+        if (!target.rootNote.equals(currentTargetChord.rootNote, ignoreCase = true)) {
+            currentTargetChord = target
+            _pipelineState.value = _pipelineState.value.copy(
+                latestResult = null,
+                processingError = null
+            )
+        }
     }
 
     fun getTargetChord(): ChordDefinition = currentTargetChord
@@ -82,20 +92,21 @@ class ChordFeedbackAudioPipeline(
         )
 
         collectionJob = processingScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            runPipelineLoop()
+            val myJob = coroutineContext[Job]!!
+            runPipelineLoop(myJob)
         }
     }
 
-    private suspend fun runPipelineLoop() {
+    private suspend fun runPipelineLoop(myJob: Job) {
         val pcmAccumulator = ArrayList<Short>(WINDOW_SIZE * 2)
         var lastFrameNumber = -1L
         var lastSampleRate = -1
-        var processedCount = 0L
-        var discontinuityCount = 0L
+        var processedCount = _pipelineState.value.processedWindowCount
+        var discontinuityCount = _pipelineState.value.discontinuityCount
 
         try {
             audioFrameFlow.collect { frame ->
-                if (!isCollectingFlag.get()) return@collect
+                if (!isCollectingFlag.get() || collectionJob !== myJob) return@collect
 
                 val pcmSamples = frame.pcmSamples
                 val sampleRate = frame.sampleRate
@@ -122,7 +133,7 @@ class ChordFeedbackAudioPipeline(
                 }
 
                 // 3. Process complete 16,384-sample windows with 8,192-sample hop (50% overlap)
-                while (pcmAccumulator.size >= WINDOW_SIZE && isCollectingFlag.get()) {
+                while (pcmAccumulator.size >= WINDOW_SIZE && isCollectingFlag.get() && collectionJob === myJob) {
                     val window = ShortArray(WINDOW_SIZE)
                     for (i in 0 until WINDOW_SIZE) {
                         window[i] = pcmAccumulator[i]
@@ -156,13 +167,19 @@ class ChordFeedbackAudioPipeline(
                     }
                 }
             }
+        } catch (e: CancellationException) {
+            throw e // Rethrow CancellationException so coroutine cancels cleanly without setting error
         } catch (e: Exception) {
-            _pipelineState.value = _pipelineState.value.copy(
-                processingError = e.localizedMessage ?: "Audio pipeline collection exception"
-            )
+            if (collectionJob === myJob) {
+                _pipelineState.value = _pipelineState.value.copy(
+                    processingError = e.localizedMessage ?: "Audio pipeline collection exception"
+                )
+            }
         } finally {
-            isCollectingFlag.set(false)
-            _pipelineState.value = _pipelineState.value.copy(isCollecting = false)
+            if (collectionJob === myJob) {
+                isCollectingFlag.set(false)
+                _pipelineState.value = _pipelineState.value.copy(isCollecting = false)
+            }
         }
     }
 

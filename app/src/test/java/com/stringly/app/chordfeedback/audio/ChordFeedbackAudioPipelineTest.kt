@@ -217,6 +217,50 @@ class ChordFeedbackAudioPipelineTest {
     }
 
     @Test
+    fun testSetTargetChordClearsStaleLatestResult() = runTest {
+        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
+        val testScope = TestScope(testDispatcher)
+
+        val frameFlow = MutableSharedFlow<ChordAudioFrame>(
+            extraBufferCapacity = 64,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST
+        )
+        val pipeline = ChordFeedbackAudioPipeline(frameFlow, testScope)
+        pipeline.setTargetChord(ChordDefinitions.A_MAJOR)
+        pipeline.startCollecting()
+
+        for (f in 1L..8L) {
+            frameFlow.emit(createSyntheticFrame(f, samplesCount = 2048))
+        }
+
+        assertNotNull(pipeline.pipelineState.value.latestResult)
+
+        // Change target chord -> latestResult must be cleared to null!
+        pipeline.setTargetChord(ChordDefinitions.C_MAJOR)
+        assertNull(pipeline.pipelineState.value.latestResult)
+        assertEquals("C Major", pipeline.getTargetChord().fullName)
+    }
+
+    @Test
+    fun testNormalStopCollectingDoesNotSetProcessingError() = runTest {
+        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
+        val testScope = TestScope(testDispatcher)
+
+        val frameFlow = MutableSharedFlow<ChordAudioFrame>(
+            extraBufferCapacity = 64,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST
+        )
+        val pipeline = ChordFeedbackAudioPipeline(frameFlow, testScope)
+
+        pipeline.startCollecting()
+        assertTrue(pipeline.pipelineState.value.isCollecting)
+
+        pipeline.stopCollecting()
+        assertFalse(pipeline.pipelineState.value.isCollecting)
+        assertNull(pipeline.pipelineState.value.processingError)
+    }
+
+    @Test
     fun testStartCollectingDoesNotCreateDuplicateCollectorsWhenCalledRepeatedly() = runTest {
         val testDispatcher = UnconfinedTestDispatcher(testScheduler)
         val testScope = TestScope(testDispatcher)
