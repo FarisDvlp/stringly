@@ -3,8 +3,6 @@ package com.stringly.app.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +22,17 @@ import com.stringly.app.chordlibrary.model.ChordLibraryCatalog
 import com.stringly.app.chordlibrary.model.ChordLibraryEntry
 import com.stringly.app.chordlibrary.model.ChordLibraryVoicing
 import com.stringly.app.ui.components.GuitarFretboardDiagram
+
+/**
+ * Formats chord and root display names to consistently use Sharp (#) notation in the UI.
+ * Does NOT alter underlying database entry IDs, pitch classes, or catalog lookups.
+ */
+private fun formatSharpDisplay(text: String): String {
+    return text
+        .replace("Bb", "A#")
+        .replace("Eb", "D#")
+        .replace("Ab", "G#")
+}
 
 @Composable
 fun ChordsScreen() {
@@ -61,6 +70,7 @@ fun ChordsScreen() {
             ?: ChordLibraryCatalog.ENTRIES.first()
     }
 
+    // Manual Revision 1 Preserved: Default voicing selection matches activeEntry.defaultVoicingId
     var selectedVoicingIndex by remember(activeEntry.id) {
         mutableIntStateOf(
             activeEntry.voicings.indexOfFirst {
@@ -117,7 +127,7 @@ fun ChordsScreen() {
             }
         }
 
-        // 2. Sub-Root Selector (Natural & Accidental)
+        // 2. Sub-Root Selector (Consistent Sharp # Display)
         if (subRoots.size > 1) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -125,14 +135,7 @@ fun ChordsScreen() {
             ) {
                 subRoots.forEach { subRoot ->
                     val isSelected = subRoot == selectedSubRoot
-                    val displayLabel = when (subRoot) {
-                        "Bb" -> "A# / Bb"
-                        "C#" -> "C# / Db"
-                        "Eb" -> "D# / Eb"
-                        "F#" -> "F# / Gb"
-                        "Ab" -> "G# / Ab"
-                        else -> subRoot
-                    }
+                    val displayLabel = formatSharpDisplay(subRoot)
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -151,27 +154,7 @@ fun ChordsScreen() {
             }
         }
 
-        // 3. Chord Type / Quality Choices Selector
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(currentRootEntries) { entry ->
-                val isSelected = entry.qualityId == activeEntry.qualityId
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.clickable { selectedQualityId = entry.qualityId }
-                ) {
-                    Text(
-                        text = entry.symbol,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
-
-        // 4. Featured Chord Card with Diagram
+        // 3. Featured Chord Card with Diagram
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
@@ -189,7 +172,7 @@ fun ChordsScreen() {
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = activeEntry.fullName,
+                            text = formatSharpDisplay(activeEntry.fullName),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -221,7 +204,7 @@ fun ChordsScreen() {
                     )
                 }
 
-                // 5. Multiple Voicing Navigation Arrows
+                // Multiple Voicing Navigation Arrows
                 if (activeEntry.voicings.size > 1) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -241,6 +224,7 @@ fun ChordsScreen() {
                             )
                         }
 
+                        // Manual Revision 2 Preserved: Uses currentVoicing.shapeCounterLabel
                         Text(
                             text = currentVoicing.shapeCounterLabel,
                             style = MaterialTheme.typography.titleSmall,
@@ -265,9 +249,9 @@ fun ChordsScreen() {
             }
         }
 
-        // 6. Available Quality Options Breakdown List
+        // 4. Primary Chord-Quality Selection Interface (Variations & Qualities Card List)
         Text(
-            text = "Variations & Qualities for ${activeEntry.root}",
+            text = "Variations & Qualities for ${formatSharpDisplay(canonicalRoot)}",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
@@ -296,7 +280,7 @@ fun ChordsScreen() {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = entry.fullName,
+                                text = formatSharpDisplay(entry.fullName),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface

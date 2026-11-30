@@ -68,7 +68,7 @@ fun GuitarFretboardDiagram(
                 Column(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .padding(end = 6.dp, top = 4.dp, bottom = 4.dp),
+                        .padding(end = 6.dp, top = 6.dp, bottom = 4.dp),
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -87,10 +87,10 @@ fun GuitarFretboardDiagram(
                     .weight(1f)
                     .fillMaxHeight()
             ) {
-                val nutX = 26.dp.toPx()
+                val nutX = 28.dp.toPx()
                 val rightPadding = 8.dp.toPx()
-                val topPadding = 12.dp.toPx()
-                val bottomPadding = 12.dp.toPx()
+                val topPadding = 16.dp.toPx() // Increased topPadding to provide margin for baseFret text
+                val bottomPadding = 10.dp.toPx()
 
                 val boardWidth = size.width - nutX - rightPadding
                 val boardHeight = size.height - topPadding - bottomPadding
@@ -114,7 +114,7 @@ fun GuitarFretboardDiagram(
                         strokeWidth = 1.5.dp.toPx()
                     )
 
-                    // Draw Base Fret Indicator (e.g., "3fr") at top-left
+                    // Draw Base Fret Indicator (e.g., "3fr") in top margin space above the nut/first fret column
                     val baseFretText = "${safeBaseFret}fr"
                     val measuredBaseFret = textMeasurer.measure(
                         text = baseFretText,
@@ -124,11 +124,12 @@ fun GuitarFretboardDiagram(
                             fontWeight = FontWeight.Bold
                         )
                     )
+                    // Placed at top margin, above string line topPadding to avoid collision with X/O markers
                     drawText(
                         textLayoutResult = measuredBaseFret,
                         topLeft = Offset(
                             nutX - measuredBaseFret.size.width - 4.dp.toPx(),
-                            topPadding - 10.dp.toPx()
+                            topPadding - measuredBaseFret.size.height - 2.dp.toPx()
                         )
                     )
                 }
@@ -288,7 +289,7 @@ fun GuitarFretboardDiagram(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = if (showStringLabels) 42.dp else 26.dp, end = 8.dp, top = 4.dp),
+                .padding(start = if (showStringLabels) 44.dp else 28.dp, end = 8.dp, top = 4.dp),
             horizontalArrangement = Arrangement.SpaceAround
         ) {
             for (f in 1..fretCount) {
