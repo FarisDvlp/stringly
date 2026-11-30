@@ -17,8 +17,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.coroutineContext
+
+data class TargetSnapshot(
+    val chord: ChordDefinition,
+    val version: Long
+)
 
 data class PipelineStatusState(
     val isCollecting: Boolean = false,
@@ -49,34 +53,43 @@ class ChordFeedbackAudioPipeline(
     private var collectionJob: Job? = null
     private val isCollectingFlag = AtomicBoolean(false)
 
-    private val targetVersion = AtomicLong(0L)
+    private val targetLock = Any()
+    private var currentTargetSnapshot = TargetSnapshot(ChordDefinitions.A_MAJOR, 1L)
 
     private val _pipelineState = MutableStateFlow(PipelineStatusState())
     val pipelineState: StateFlow<PipelineStatusState> = _pipelineState.asStateFlow()
 
-    @Volatile
-    private var currentTargetChord: ChordDefinition = ChordDefinitions.A_MAJOR
-
     /**
-     * Updates the current target [ChordDefinition] for live classification.
-     * Increments [targetVersion] and clears stale [ChordDetectionResult] so UI immediately
+     * Updates the current target [ChordDefinition] for live classification atomically.
+     * Increments [TargetSnapshot.version] and clears stale [ChordDetectionResult] so UI immediately
      * displays AWAITING AUDIO until a new window is evaluated against the new target.
      */
     fun setTargetChord(target: ChordDefinition) {
         require(ChordDefinitions.SEVEN_MAJOR_CHORDS.any { it.rootNote.equals(target.rootNote, ignoreCase = true) }) {
             "Target chord '${target.fullName}' is not among the seven supported Major chords (A-G)"
         }
-        if (!target.rootNote.equals(currentTargetChord.rootNote, ignoreCase = true)) {
-            currentTargetChord = target
-            targetVersion.incrementAndGet()
-            _pipelineState.value = _pipelineState.value.copy(
-                latestResult = null,
-                processingError = null
-            )
+        synchronized(targetLock) {
+            if (!target.rootNote.equals(currentTargetSnapshot.chord.rootNote, ignoreCase = true)) {
+                currentTargetSnapshot = TargetSnapshot(target, currentTargetSnapshot.version + 1L)
+                _pipelineState.value = _pipelineState.value.copy(
+                    latestResult = null,
+                    processingError = null
+                )
+            }
         }
     }
 
-    fun getTargetChord(): ChordDefinition = currentTargetChord
+    fun getTargetChord(): ChordDefinition {
+        synchronized(targetLock) {
+            return currentTargetSnapshot.chord
+        }
+    }
+
+    fun getTargetSnapshot(): TargetSnapshot {
+        synchronized(targetLock) {
+            return currentTargetSnapshot
+        }
+    }
 
     /**
      * Idempotent method to start collecting audio frames asynchronously.
@@ -144,32 +157,35 @@ class ChordFeedbackAudioPipeline(
                         window[i] = pcmAccumulator[i]
                     }
 
-                    val capturedTarget = currentTargetChord
-                    val capturedVersion = targetVersion.get()
+                    // Atomically capture current target snapshot before DSP
+                    val snapshot = getTargetSnapshot()
 
                     // DSP Pipeline: SignalProcessor -> ChromaExtractor -> MajorChordClassifier
                     try {
                         val spectrum = ChordSignalProcessor.processWindow(window, sampleRate)
                         val chroma = ChromaExtractor.extract(spectrum)
-                        val result = MajorChordClassifier.classify(chroma, capturedTarget)
+                        val result = MajorChordClassifier.classify(chroma, snapshot.chord)
 
-                        if (collectionJob === myJob && capturedVersion == targetVersion.get()) {
-                            processedCount++
-
-                            _pipelineState.value = _pipelineState.value.copy(
-                                processedWindowCount = processedCount,
-                                latestResult = result,
-                                lastProcessedSampleRate = sampleRate,
-                                processingError = null
-                            )
+                        synchronized(targetLock) {
+                            if (collectionJob === myJob && currentTargetSnapshot.version == snapshot.version) {
+                                processedCount++
+                                _pipelineState.value = _pipelineState.value.copy(
+                                    processedWindowCount = processedCount,
+                                    latestResult = result,
+                                    lastProcessedSampleRate = sampleRate,
+                                    processingError = null
+                                )
+                            }
                         }
                     } catch (e: CancellationException) {
                         throw e // Rethrow CancellationException so coroutine cancels cleanly
                     } catch (e: Exception) {
-                        if (collectionJob === myJob && capturedVersion == targetVersion.get()) {
-                            _pipelineState.value = _pipelineState.value.copy(
-                                processingError = e.localizedMessage ?: "DSP pipeline processing error"
-                            )
+                        synchronized(targetLock) {
+                            if (collectionJob === myJob && currentTargetSnapshot.version == snapshot.version) {
+                                _pipelineState.value = _pipelineState.value.copy(
+                                    processingError = e.localizedMessage ?: "DSP pipeline processing error"
+                                )
+                            }
                         }
                     }
 

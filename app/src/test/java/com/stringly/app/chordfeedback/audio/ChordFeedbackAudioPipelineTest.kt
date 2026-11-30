@@ -20,10 +20,12 @@ class ChordFeedbackAudioPipelineTest {
         frameNumber: Long,
         sampleRate: Int = 44100,
         samplesCount: Int = 2048,
-        freqHz: Double = 440.0
+        freqHz: Double = 440.0,
+        startSampleIndex: Long = (frameNumber - 1) * samplesCount
     ): ChordAudioFrame {
         val pcm = ShortArray(samplesCount) { i ->
-            (32767.0 * sin(2.0 * PI * freqHz * i / sampleRate)).roundToInt().toShort()
+            val globalIndex = startSampleIndex + i
+            (32767.0 * sin(2.0 * PI * freqHz * globalIndex / sampleRate)).roundToInt().toShort()
         }
         return ChordAudioFrame(
             pcmSamples = pcm,
@@ -258,6 +260,60 @@ class ChordFeedbackAudioPipelineTest {
         pipeline.stopCollecting()
         assertFalse(pipeline.pipelineState.value.isCollecting)
         assertNull(pipeline.pipelineState.value.processingError)
+    }
+
+    @Test
+    fun testStopAndRestartCollectionProcessesFramesCorrectly() = runTest {
+        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
+        val testScope = TestScope(testDispatcher)
+
+        val frameFlow = MutableSharedFlow<ChordAudioFrame>(
+            extraBufferCapacity = 64,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST
+        )
+        val pipeline = ChordFeedbackAudioPipeline(frameFlow, testScope)
+
+        pipeline.startCollecting()
+        assertTrue(pipeline.pipelineState.value.isCollecting)
+
+        for (f in 1L..8L) {
+            frameFlow.emit(createSyntheticFrame(f, samplesCount = 2048))
+        }
+        assertEquals(1L, pipeline.pipelineState.value.processedWindowCount)
+
+        pipeline.stopCollecting()
+        assertFalse(pipeline.pipelineState.value.isCollecting)
+
+        pipeline.startCollecting()
+        assertTrue(pipeline.pipelineState.value.isCollecting)
+
+        for (f in 9L..16L) {
+            frameFlow.emit(createSyntheticFrame(f, samplesCount = 2048))
+        }
+        assertEquals(2L, pipeline.pipelineState.value.processedWindowCount)
+    }
+
+    @Test
+    fun testProcessedWindowCountAndDiscontinuityCountPersistAcrossCollectorRestarts() = runTest {
+        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
+        val testScope = TestScope(testDispatcher)
+
+        val frameFlow = MutableSharedFlow<ChordAudioFrame>(
+            extraBufferCapacity = 64,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST
+        )
+        val pipeline = ChordFeedbackAudioPipeline(frameFlow, testScope)
+
+        pipeline.startCollecting()
+        frameFlow.emit(createSyntheticFrame(1L, samplesCount = 2048))
+        frameFlow.emit(createSyntheticFrame(5L, samplesCount = 2048)) // Gap!
+        assertEquals(1L, pipeline.pipelineState.value.discontinuityCount)
+
+        pipeline.stopCollecting()
+        pipeline.startCollecting()
+
+        // Counter must persist!
+        assertEquals(1L, pipeline.pipelineState.value.discontinuityCount)
     }
 
     @Test
