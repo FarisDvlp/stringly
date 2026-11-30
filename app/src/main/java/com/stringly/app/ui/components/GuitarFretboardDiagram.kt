@@ -68,7 +68,7 @@ fun GuitarFretboardDiagram(
                 Column(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .padding(end = 6.dp, top = 6.dp, bottom = 4.dp),
+                        .padding(end = 6.dp, top = 8.dp, bottom = 4.dp),
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -89,7 +89,7 @@ fun GuitarFretboardDiagram(
             ) {
                 val nutX = 28.dp.toPx()
                 val rightPadding = 8.dp.toPx()
-                val topPadding = 16.dp.toPx() // Increased topPadding to provide margin for baseFret text
+                val topPadding = 20.dp.toPx() // Increased topPadding for ample headroom above the fretboard
                 val bottomPadding = 10.dp.toPx()
 
                 val boardWidth = size.width - nutX - rightPadding
@@ -97,7 +97,7 @@ fun GuitarFretboardDiagram(
                 val stringSpacing = boardHeight / 5f
                 val fretSpacing = boardWidth / fretCount
 
-                // Left boundary: Thick nut if baseFret == 1, or thin line + baseFret label if baseFret > 1
+                // Left boundary: Thick nut if baseFret == 1, or thin line if baseFret > 1
                 if (safeBaseFret == 1) {
                     drawLine(
                         color = nutColor,
@@ -114,22 +114,22 @@ fun GuitarFretboardDiagram(
                         strokeWidth = 1.5.dp.toPx()
                     )
 
-                    // Draw Base Fret Indicator (e.g., "3fr") in top margin space above the nut/first fret column
+                    // Draw Base Fret Indicator (e.g., "4fr") ABOVE the top fretboard line, to the RIGHT of X/O column
                     val baseFretText = "${safeBaseFret}fr"
                     val measuredBaseFret = textMeasurer.measure(
                         text = baseFretText,
                         style = TextStyle(
                             color = dotColor,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 12.5.sp, // Enlarged font size for maximum clarity
+                            fontWeight = FontWeight.ExtraBold
                         )
                     )
-                    // Placed at top margin, above string line topPadding to avoid collision with X/O markers
+                    // Placed in dedicated top margin space above the top string line, slightly right of nutX
                     drawText(
                         textLayoutResult = measuredBaseFret,
                         topLeft = Offset(
-                            nutX - measuredBaseFret.size.width - 4.dp.toPx(),
-                            topPadding - measuredBaseFret.size.height - 2.dp.toPx()
+                            nutX + 4.dp.toPx(),
+                            topPadding - measuredBaseFret.size.height - 3.dp.toPx()
                         )
                     )
                 }
@@ -202,6 +202,7 @@ fun GuitarFretboardDiagram(
                 }
 
                 // 2. Draw Open (O), Muted (X), and Fretted Finger Dots
+                // NOTE: X/O markers stay EXACTLY in their original positions to the left of the nut line
                 frets.take(6).forEachIndexed { s, absFret ->
                     val y = topPadding + s * stringSpacing
                     val finger = fingerNumbers?.getOrNull(s) ?: 0
