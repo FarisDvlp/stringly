@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.coroutineContext
 
 data class PipelineStatusState(
@@ -44,8 +45,11 @@ class ChordFeedbackAudioPipeline(
         const val HOP_SIZE = 8192
     }
 
+    @Volatile
     private var collectionJob: Job? = null
     private val isCollectingFlag = AtomicBoolean(false)
+
+    private val targetVersion = AtomicLong(0L)
 
     private val _pipelineState = MutableStateFlow(PipelineStatusState())
     val pipelineState: StateFlow<PipelineStatusState> = _pipelineState.asStateFlow()
@@ -55,8 +59,8 @@ class ChordFeedbackAudioPipeline(
 
     /**
      * Updates the current target [ChordDefinition] for live classification.
-     * Clears stale [ChordDetectionResult] so UI immediately displays AWAITING AUDIO
-     * until a new window is evaluated against the new target.
+     * Increments [targetVersion] and clears stale [ChordDetectionResult] so UI immediately
+     * displays AWAITING AUDIO until a new window is evaluated against the new target.
      */
     fun setTargetChord(target: ChordDefinition) {
         require(ChordDefinitions.SEVEN_MAJOR_CHORDS.any { it.rootNote.equals(target.rootNote, ignoreCase = true) }) {
@@ -64,6 +68,7 @@ class ChordFeedbackAudioPipeline(
         }
         if (!target.rootNote.equals(currentTargetChord.rootNote, ignoreCase = true)) {
             currentTargetChord = target
+            targetVersion.incrementAndGet()
             _pipelineState.value = _pipelineState.value.copy(
                 latestResult = null,
                 processingError = null
@@ -139,24 +144,33 @@ class ChordFeedbackAudioPipeline(
                         window[i] = pcmAccumulator[i]
                     }
 
+                    val capturedTarget = currentTargetChord
+                    val capturedVersion = targetVersion.get()
+
                     // DSP Pipeline: SignalProcessor -> ChromaExtractor -> MajorChordClassifier
                     try {
                         val spectrum = ChordSignalProcessor.processWindow(window, sampleRate)
                         val chroma = ChromaExtractor.extract(spectrum)
-                        val result = MajorChordClassifier.classify(chroma, currentTargetChord)
+                        val result = MajorChordClassifier.classify(chroma, capturedTarget)
 
-                        processedCount++
+                        if (collectionJob === myJob && capturedVersion == targetVersion.get()) {
+                            processedCount++
 
-                        _pipelineState.value = _pipelineState.value.copy(
-                            processedWindowCount = processedCount,
-                            latestResult = result,
-                            lastProcessedSampleRate = sampleRate,
-                            processingError = null
-                        )
+                            _pipelineState.value = _pipelineState.value.copy(
+                                processedWindowCount = processedCount,
+                                latestResult = result,
+                                lastProcessedSampleRate = sampleRate,
+                                processingError = null
+                            )
+                        }
+                    } catch (e: CancellationException) {
+                        throw e // Rethrow CancellationException so coroutine cancels cleanly
                     } catch (e: Exception) {
-                        _pipelineState.value = _pipelineState.value.copy(
-                            processingError = e.localizedMessage ?: "DSP pipeline processing error"
-                        )
+                        if (collectionJob === myJob && capturedVersion == targetVersion.get()) {
+                            _pipelineState.value = _pipelineState.value.copy(
+                                processingError = e.localizedMessage ?: "DSP pipeline processing error"
+                            )
+                        }
                     }
 
                     // Advance buffer by HOP_SIZE (8,192 samples), keeping the last 8,192 for 50% overlap
@@ -168,7 +182,7 @@ class ChordFeedbackAudioPipeline(
                 }
             }
         } catch (e: CancellationException) {
-            throw e // Rethrow CancellationException so coroutine cancels cleanly without setting error
+            throw e // Rethrow CancellationException so coroutine cancels cleanly without setting processingError
         } catch (e: Exception) {
             if (collectionJob === myJob) {
                 _pipelineState.value = _pipelineState.value.copy(

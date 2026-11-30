@@ -109,21 +109,32 @@ fun ChordReferenceTestScreen(
         }
     }
 
-    val captureBusy = captureState.status == ChordCaptureStatus.CAPTURING
-    val canStopCapture = captureState.status == ChordCaptureStatus.CAPTURING
+    val captureBusy = captureState.status == ChordCaptureStatus.CAPTURING ||
+            captureState.status == ChordCaptureStatus.INITIALIZING ||
+            captureState.status == ChordCaptureStatus.STOPPING ||
+            captureState.status == ChordCaptureStatus.REQUESTING_PERMISSION
+
+    val canStartCapture = captureState.status == ChordCaptureStatus.IDLE ||
+            captureState.status == ChordCaptureStatus.ERROR
+
+    val canStopCapture = captureState.status == ChordCaptureStatus.CAPTURING ||
+            captureState.status == ChordCaptureStatus.INITIALIZING
 
     val captureStatusLabel = when (captureState.status) {
         ChordCaptureStatus.IDLE -> "IDLE"
         ChordCaptureStatus.REQUESTING_PERMISSION -> "REQUESTING PERMISSION"
+        ChordCaptureStatus.INITIALIZING -> "INITIALIZING"
         ChordCaptureStatus.CAPTURING -> "CAPTURING"
+        ChordCaptureStatus.STOPPING -> "STOPPING"
         ChordCaptureStatus.ERROR -> "ERROR"
-        else -> "IDLE"
     }
     val captureStatusColor = when (captureState.status) {
         ChordCaptureStatus.CAPTURING -> MaterialTheme.colorScheme.primary
+        ChordCaptureStatus.INITIALIZING,
+        ChordCaptureStatus.STOPPING -> MaterialTheme.colorScheme.tertiary
         ChordCaptureStatus.ERROR,
         ChordCaptureStatus.REQUESTING_PERMISSION -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        ChordCaptureStatus.IDLE -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     val referencePlaybackBusy = playbackState.status == ReferencePlaybackStatus.PLAYING ||
@@ -170,6 +181,33 @@ fun ChordReferenceTestScreen(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Display Pipeline Processing Error Banner if present
+            if (pipelineState.processingError != null) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.15f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ErrorOutline,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = "Pipeline Error: ${pipelineState.processingError}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+
             // =================================================================
             // SECTION 1: LIVE REAL-TIME CHORD FEEDBACK PIPELINE (STAGE 4D)
             // =================================================================
@@ -452,46 +490,53 @@ fun ChordReferenceTestScreen(
                         )
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    // Audio Engine Frame Diagnostics
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "Captured Frames: ${captureState.framesCaptured}",
+                            text = "Captured Blocks: ${captureState.framesCaptured}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        Text(
+                            text = "Dropped Blocks: ${captureState.framesDropped}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (captureState.framesDropped > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "Blocks Without Collector: ${captureState.framesWithoutSubscriber}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (captureState.framesWithoutSubscriber > 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-                        if (captureState.clippingCount > 0L) {
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
+                    if (captureState.clippingCount > 0L) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Warning,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Text(
-                                        text = "Clipping detected (${captureState.clippingCount})",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.error
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Default.Warning,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = "Clipping detected (${captureState.clippingCount})",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }
 
                     if (captureState.status == ChordCaptureStatus.ERROR && captureState.errorMessage != null) {
                         Text(
-                            text = "Error: ${captureState.errorMessage}",
+                            text = "Capture Error: ${captureState.errorMessage}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -512,7 +557,7 @@ fun ChordReferenceTestScreen(
                                     permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                 }
                             },
-                            enabled = !captureBusy,
+                            enabled = canStartCapture,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
