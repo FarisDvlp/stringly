@@ -196,4 +196,90 @@ class ChromaExtractorTest {
         val spectrum = ChordSignalProcessor.processWindow(silentPcm, 44100)
         ChromaExtractor.extract(spectrum, minFreqHz = 500.0, maxFreqHz = 400.0)
     }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun testRejectInvalidFftSizeNonPowerOfTwo() {
+        val invalidSpectrum = ChordSpectrum(
+            sampleRate = 44100,
+            fftSize = 1000,
+            frequencyResolutionHz = 44100.0 / 1000.0,
+            magnitudes = DoubleArray(501)
+        )
+        ChromaExtractor.extract(invalidSpectrum)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun testRejectMagnitudeArraySizeInconsistentWithFftSize() {
+        val invalidSpectrum = ChordSpectrum(
+            sampleRate = 44100,
+            fftSize = 16384,
+            frequencyResolutionHz = 44100.0 / 16384.0,
+            magnitudes = DoubleArray(100) // Expects 8193
+        )
+        ChromaExtractor.extract(invalidSpectrum)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun testRejectInvalidSampleRateZeroOrNegative() {
+        val invalidSpectrum = ChordSpectrum(
+            sampleRate = 0,
+            fftSize = 16384,
+            frequencyResolutionHz = 44100.0 / 16384.0,
+            magnitudes = DoubleArray(8193)
+        )
+        ChromaExtractor.extract(invalidSpectrum)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun testRejectZeroOrNonFiniteFrequencyResolution() {
+        val invalidSpectrum = ChordSpectrum(
+            sampleRate = 44100,
+            fftSize = 16384,
+            frequencyResolutionHz = Double.NaN,
+            magnitudes = DoubleArray(8193)
+        )
+        ChromaExtractor.extract(invalidSpectrum)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun testRejectFrequencyResolutionInconsistentWithSampleRateAndFftSize() {
+        val invalidSpectrum = ChordSpectrum(
+            sampleRate = 44100,
+            fftSize = 16384,
+            frequencyResolutionHz = 100.0, // Should be 44100 / 16384 = 2.69165...
+            magnitudes = DoubleArray(8193)
+        )
+        ChromaExtractor.extract(invalidSpectrum)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun testRejectNegativeMagnitude() {
+        val magnitudesWithNegative = DoubleArray(8193) { if (it == 10) -1.0 else 0.0 }
+        val invalidSpectrum = ChordSpectrum(
+            sampleRate = 44100,
+            fftSize = 16384,
+            frequencyResolutionHz = 44100.0 / 16384.0,
+            magnitudes = magnitudesWithNegative
+        )
+        ChromaExtractor.extract(invalidSpectrum)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun testRejectNanOrInfiniteMagnitude() {
+        val magnitudesWithNan = DoubleArray(8193) { if (it == 10) Double.NaN else 0.0 }
+        val invalidSpectrum = ChordSpectrum(
+            sampleRate = 44100,
+            fftSize = 16384,
+            frequencyResolutionHz = 44100.0 / 16384.0,
+            magnitudes = magnitudesWithNan
+        )
+        ChromaExtractor.extract(invalidSpectrum)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun testRejectNanOrInfiniteFrequencyBoundaries() {
+        val silentPcm = ShortArray(ChordSignalProcessor.FIXED_FFT_SIZE)
+        val validSpectrum = ChordSignalProcessor.processWindow(silentPcm, 44100)
+        ChromaExtractor.extract(validSpectrum, minFreqHz = Double.NaN)
+    }
 }

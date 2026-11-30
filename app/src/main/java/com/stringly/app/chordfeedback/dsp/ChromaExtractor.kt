@@ -1,5 +1,6 @@
 package com.stringly.app.chordfeedback.dsp
 
+import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.roundToInt
 
@@ -68,14 +69,45 @@ object ChromaExtractor {
         minFreqHz: Double = DEFAULT_MIN_FREQ_HZ,
         maxFreqHz: Double = DEFAULT_MAX_FREQ_HZ
     ): ChromaFeatures {
+        // 1. Validate minFreqHz and maxFreqHz
+        require(minFreqHz.isFinite() && maxFreqHz.isFinite()) {
+            "minFreqHz and maxFreqHz must be finite, but were minFreqHz=$minFreqHz, maxFreqHz=$maxFreqHz"
+        }
         require(minFreqHz > 0.0) {
             "minFreqHz must be greater than 0, but was $minFreqHz"
         }
         require(maxFreqHz > minFreqHz) {
             "maxFreqHz ($maxFreqHz) must be greater than minFreqHz ($minFreqHz)"
         }
-        require(spectrum.magnitudes.isNotEmpty()) {
-            "Spectrum magnitudes array must not be empty"
+
+        // 2. Validate spectrum.fftSize
+        require(RealFft.isPowerOfTwo(spectrum.fftSize)) {
+            "spectrum.fftSize must be a power of two and >= 2, but was ${spectrum.fftSize}"
+        }
+
+        // 3. Validate spectrum.magnitudes size consistency
+        val expectedNumBins = (spectrum.fftSize / 2) + 1
+        require(spectrum.magnitudes.size == expectedNumBins) {
+            "spectrum.magnitudes.size (${spectrum.magnitudes.size}) must equal fftSize / 2 + 1 ($expectedNumBins)"
+        }
+
+        // 4. Validate spectrum.sampleRate
+        require(spectrum.sampleRate > 0) {
+            "spectrum.sampleRate must be > 0, but was ${spectrum.sampleRate}"
+        }
+
+        // 5. Validate spectrum.frequencyResolutionHz
+        require(spectrum.frequencyResolutionHz.isFinite() && spectrum.frequencyResolutionHz > 0.0) {
+            "spectrum.frequencyResolutionHz must be finite and > 0, but was ${spectrum.frequencyResolutionHz}"
+        }
+        val expectedResolution = spectrum.sampleRate.toDouble() / spectrum.fftSize.toDouble()
+        require(abs(spectrum.frequencyResolutionHz - expectedResolution) < 1e-6) {
+            "spectrum.frequencyResolutionHz (${spectrum.frequencyResolutionHz}) is inconsistent with sampleRate / fftSize ($expectedResolution)"
+        }
+
+        // 6. Validate magnitude values
+        require(spectrum.magnitudes.all { it.isFinite() && it >= 0.0 }) {
+            "All magnitude values in spectrum.magnitudes must be finite and non-negative"
         }
 
         val rawEnergies = DoubleArray(12)
