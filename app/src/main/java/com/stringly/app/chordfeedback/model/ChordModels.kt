@@ -28,7 +28,7 @@ data class ChordDefinition(
     val fullName: String,             // e.g., "A Major"
     val triadPitchClasses: List<Int>, // e.g., listOf(9, 1, 4) for A Major (A - C# - E)
     val voicing: ChordVoicing,
-    val audioAssetPath: String        // e.g., "audio/chord_feedback/a_major.wav"
+    val audioAssetPath: String        // e.g., "audio/chord_feedback/guitar_chord_A_major.wav"
 )
 
 data class ChordReferenceMetadata(
@@ -55,7 +55,7 @@ object ChordDefinitions {
         rootNote = "A",
         fullName = "A Major",
         triadPitchClasses = listOf(9, 1, 4), // A - C# - E
-        audioAssetPath = "audio/chord_feedback/a_major.wav",
+        audioAssetPath = "audio/chord_feedback/guitar_chord_A_major.wav",
         voicing = ChordVoicing(
             fingeringString = "x02220",
             frets = listOf(-1, 0, 2, 2, 2, 0),
@@ -74,7 +74,7 @@ object ChordDefinitions {
         rootNote = "B",
         fullName = "B Major",
         triadPitchClasses = listOf(11, 3, 6), // B - D# - F#
-        audioAssetPath = "audio/chord_feedback/b_major.wav",
+        audioAssetPath = "audio/chord_feedback/guitar_chord_B_major.wav",
         voicing = ChordVoicing(
             fingeringString = "x24442",
             frets = listOf(-1, 2, 4, 4, 4, 2),
@@ -93,7 +93,7 @@ object ChordDefinitions {
         rootNote = "C",
         fullName = "C Major",
         triadPitchClasses = listOf(0, 4, 7), // C - E - G
-        audioAssetPath = "audio/chord_feedback/c_major.wav",
+        audioAssetPath = "audio/chord_feedback/guitar_chord_C_major.wav",
         voicing = ChordVoicing(
             fingeringString = "x32010",
             frets = listOf(-1, 3, 2, 0, 1, 0),
@@ -112,7 +112,7 @@ object ChordDefinitions {
         rootNote = "D",
         fullName = "D Major",
         triadPitchClasses = listOf(2, 6, 9), // D - F# - A
-        audioAssetPath = "audio/chord_feedback/d_major.wav",
+        audioAssetPath = "audio/chord_feedback/guitar_chord_D_major.wav",
         voicing = ChordVoicing(
             fingeringString = "xx0232",
             frets = listOf(-1, -1, 0, 2, 3, 2),
@@ -131,7 +131,7 @@ object ChordDefinitions {
         rootNote = "E",
         fullName = "E Major",
         triadPitchClasses = listOf(4, 8, 11), // E - G# - B
-        audioAssetPath = "audio/chord_feedback/e_major.wav",
+        audioAssetPath = "audio/chord_feedback/guitar_chord_E_major.wav",
         voicing = ChordVoicing(
             fingeringString = "022100",
             frets = listOf(0, 2, 2, 1, 0, 0),
@@ -150,7 +150,7 @@ object ChordDefinitions {
         rootNote = "F",
         fullName = "F Major",
         triadPitchClasses = listOf(5, 9, 0), // F - A - C
-        audioAssetPath = "audio/chord_feedback/f_major.wav",
+        audioAssetPath = "audio/chord_feedback/guitar_chord_F_major.wav",
         voicing = ChordVoicing(
             fingeringString = "133211",
             frets = listOf(1, 3, 3, 2, 1, 1),
@@ -169,7 +169,7 @@ object ChordDefinitions {
         rootNote = "G",
         fullName = "G Major",
         triadPitchClasses = listOf(7, 11, 2), // G - B - D
-        audioAssetPath = "audio/chord_feedback/g_major.wav",
+        audioAssetPath = "audio/chord_feedback/guitar_chord_G_major.wav",
         voicing = ChordVoicing(
             fingeringString = "320003",
             frets = listOf(3, 2, 0, 0, 0, 3),

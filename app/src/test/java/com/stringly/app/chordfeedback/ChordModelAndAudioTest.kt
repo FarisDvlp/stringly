@@ -1,4 +1,3 @@
-
 package com.stringly.app.chordfeedback
 
 import com.stringly.app.chordfeedback.model.ChordDefinitions
@@ -157,13 +156,13 @@ class ChordModelAndAudioTest {
     fun `all chords have correctly assigned audio asset paths`() {
 
         val expectedPaths = listOf(
-            "audio/chord_feedback/a_major.wav",
-            "audio/chord_feedback/b_major.wav",
-            "audio/chord_feedback/c_major.wav",
-            "audio/chord_feedback/d_major.wav",
-            "audio/chord_feedback/e_major.wav",
-            "audio/chord_feedback/f_major.wav",
-            "audio/chord_feedback/g_major.wav"
+            "audio/chord_feedback/guitar_chord_A_major.wav",
+            "audio/chord_feedback/guitar_chord_B_major.wav",
+            "audio/chord_feedback/guitar_chord_C_major.wav",
+            "audio/chord_feedback/guitar_chord_D_major.wav",
+            "audio/chord_feedback/guitar_chord_E_major.wav",
+            "audio/chord_feedback/guitar_chord_F_major.wav",
+            "audio/chord_feedback/guitar_chord_G_major.wav"
         )
 
         val actualPaths = ChordDefinitions.SEVEN_MAJOR_CHORDS
