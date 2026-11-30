@@ -59,15 +59,23 @@ class ChordSignalProcessorTest {
         val sampleRate = 44100
         val targetBin = 256
         val targetFreq = targetBin * (sampleRate.toDouble() / 16384.0) // Bin-centered 689.0625 Hz
+        val pcmAmplitude = 32767.0
+        val expectedNormalizedAmplitude = pcmAmplitude / 32768.0 // 0.999969482421875
 
         val pcm = ShortArray(ChordSignalProcessor.FIXED_FFT_SIZE) { i ->
-            (32767.0 * sin(2.0 * PI * targetFreq * i / sampleRate)).roundToInt().toShort()
+            (pcmAmplitude * sin(2.0 * PI * targetFreq * i / sampleRate)).roundToInt().toShort()
         }
 
         val spectrum = ChordSignalProcessor.processWindow(pcm, sampleRate)
         val peakMag = spectrum.magnitudes[targetBin]
 
-        assertEquals("Peak amplitude for unit sine wave should be approximately 1.0", 1.0, peakMag, 0.05)
+        // Strict tolerance (0.0002) verifies exact normalization with actual Hann window coefficient sum (8191.5)
+        assertEquals(
+            "Peak amplitude for unit PCM sine wave must match expected normalized amplitude",
+            expectedNormalizedAmplitude,
+            peakMag,
+            0.0002
+        )
     }
 
     @Test

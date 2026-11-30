@@ -42,7 +42,7 @@ data class ChordSpectrum(
 /**
  * Deterministic PCM-to-spectrum processing component for ChordFeedback.
  * Accepts exactly 16,384 mono PCM 16-bit audio samples and produces a normalized
- * one-sided amplitude spectrum.
+ * one-sided amplitude spectrum using exact Hann window coherent gain scaling.
  */
 object ChordSignalProcessor {
 
@@ -52,6 +52,9 @@ object ChordSignalProcessor {
     private val HANN_WINDOW: DoubleArray = DoubleArray(FIXED_FFT_SIZE) { i ->
         0.5 * (1.0 - cos(2.0 * PI * i / (FIXED_FFT_SIZE - 1)))
     }
+
+    // Actual sum of symmetric Hann window coefficients: sum(w[n]) = (N - 1) / 2 = 8191.5 for N = 16384
+    private val HANN_WINDOW_SUM: Double = HANN_WINDOW.sum()
 
     /**
      * Processes a 16,384-sample mono PCM 16-bit audio window into a 8,193-bin amplitude spectrum.
@@ -91,18 +94,16 @@ object ChordSignalProcessor {
         // 3. Compute raw FFT magnitude spectrum (size N/2 + 1 = 8193 bins)
         val rawMagnitudes = RealFft.computeMagnitudeSpectrum(windowed)
 
-        // 4. One-sided amplitude spectrum scaling accounting for Hann window coherent gain (G = 0.5)
-        // Coherent gain scaling denominator N * G = 16384 * 0.5 = 8192.0
-        val coherentGainNorm = n * 0.5 // 8192.0
+        // 4. One-sided amplitude spectrum scaling using actual Hann window coefficient sum (HANN_WINDOW_SUM = 8191.5)
         val numBins = rawMagnitudes.size // 8193
         val scaledMagnitudes = DoubleArray(numBins)
 
         // DC bin (k = 0) and Nyquist bin (k = N/2) are NOT doubled
-        scaledMagnitudes[0] = rawMagnitudes[0] / coherentGainNorm
-        scaledMagnitudes[numBins - 1] = rawMagnitudes[numBins - 1] / coherentGainNorm
+        scaledMagnitudes[0] = rawMagnitudes[0] / HANN_WINDOW_SUM
+        scaledMagnitudes[numBins - 1] = rawMagnitudes[numBins - 1] / HANN_WINDOW_SUM
 
         // Non-DC, non-Nyquist bins are doubled for one-sided spectrum amplitude conservation
-        val doubleScaleFactor = 2.0 / coherentGainNorm // 2.0 / 8192.0 = 1.0 / 4096.0
+        val doubleScaleFactor = 2.0 / HANN_WINDOW_SUM
         for (k in 1 until numBins - 1) {
             scaledMagnitudes[k] = rawMagnitudes[k] * doubleScaleFactor
         }
