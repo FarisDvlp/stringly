@@ -3,8 +3,10 @@ package com.stringly.app.chordfeedback.dsp
 import org.junit.Assert.*
 import org.junit.Test
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 class ChordSignalProcessorTest {
 
@@ -75,6 +77,58 @@ class ChordSignalProcessorTest {
             expectedNormalizedAmplitude,
             peakMag,
             0.0002
+        )
+    }
+
+    @Test
+    fun testAmplitudeNormalizationUsesActualHannWindowSum() {
+        val sampleRate = 44100
+        val fftSize = 16384
+        val targetBin = 256
+        val targetFreq = targetBin * (sampleRate.toDouble() / fftSize.toDouble())
+        val pcmAmplitude = 32767.0
+
+        val pcm = ShortArray(fftSize) { i ->
+            (pcmAmplitude * sin(2.0 * PI * targetFreq * i / sampleRate)).roundToInt().toShort()
+        }
+
+        // 1. Process window using production processor
+        val spectrum = ChordSignalProcessor.processWindow(pcm, sampleRate)
+        val processorMagnitude = spectrum.magnitudes[targetBin]
+
+        // 2. Independent DFT calculation inside the test
+        val independentHannWindow = DoubleArray(fftSize) { i ->
+            0.5 * (1.0 - cos(2.0 * PI * i / (fftSize - 1)))
+        }
+        val independentWindowSum = independentHannWindow.sum() // Exact sum: 8191.5
+
+        // Normalize PCM samples & subtract DC offset
+        val normalizedSamples = DoubleArray(fftSize) { i -> pcm[i] / 32768.0 }
+        val dcMean = normalizedSamples.average()
+        val windowedSamples = DoubleArray(fftSize) { i ->
+            (normalizedSamples[i] - dcMean) * independentHannWindow[i]
+        }
+
+        // Direct DFT real and imaginary components at targetBin (k = 256)
+        var realSum = 0.0
+        var imagSum = 0.0
+        val angleStep = 2.0 * PI * targetBin / fftSize.toDouble()
+        for (i in 0 until fftSize) {
+            val angle = angleStep * i
+            realSum += windowedSamples[i] * cos(angle)
+            imagSum -= windowedSamples[i] * sin(angle)
+        }
+
+        val rawDftMagnitude = sqrt(realSum * realSum + imagSum * imagSum)
+        val expectedMagnitude = 2.0 * rawDftMagnitude / independentWindowSum
+
+        // Strict floating-point tolerance (1e-8) ensures normalization uses actual window sum (8191.5)
+        // If 8192.0 was used instead of 8191.5, discrepancy would be ~0.000061 (6.1e-5), failing 1e-8!
+        assertEquals(
+            "Processor magnitude at bin $targetBin must match independent DFT calculation with exact Hann window sum",
+            expectedMagnitude,
+            processorMagnitude,
+            1e-8
         )
     }
 
