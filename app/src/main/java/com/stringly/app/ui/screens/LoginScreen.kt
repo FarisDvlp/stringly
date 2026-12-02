@@ -9,16 +9,21 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseAuth
+import com.stringly.app.R
 import com.stringly.app.ui.theme.PrimaryRed
 
 @Composable
 fun LoginScreen(
+    isDarkTheme: Boolean = false,
     onLoginSuccess: () -> Unit,
     onNavigateToSignUp: () -> Unit
 ) {
@@ -44,23 +49,17 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center
     ) {
 
-        // Logo
-        Box(
+        // Logo (Follows app theme)
+        val logoResId = if (isDarkTheme) R.drawable.app_logo_dark else R.drawable.app_logo_light
+
+        Image(
+            painter = painterResource(id = logoResId),
+            contentDescription = "Stringly Logo",
             modifier = Modifier
-                .size(58.dp)
-                .background(
-                    MaterialTheme.colorScheme.primary,
-                    RoundedCornerShape(18.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.MusicNote,
-                contentDescription = "Stringly Logo",
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(32.dp)
-            )
-        }
+                .size(64.dp)
+                .clip(RoundedCornerShape(18.dp)),
+            contentScale = ContentScale.Crop
+        )
 
         Spacer(modifier = Modifier.height(28.dp))
 

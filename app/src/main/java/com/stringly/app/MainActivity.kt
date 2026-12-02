@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                         composable(Screen.Login.route) {
                             LoginScreen(
+                                isDarkTheme = isDarkTheme,
                                 onLoginSuccess = {
                                     navController.navigate(Screen.Home.route){
                                         popUpTo(Screen.Login.route){
@@ -135,6 +136,7 @@ class MainActivity : ComponentActivity() {
 
                         composable(Screen.SignUp.route) {
                             SignUpScreen(
+                                isDarkTheme = isDarkTheme,
                                 onSignUpSuccess = {
                                     navController.navigate(Screen.Login.route) {
                                         popUpTo(Screen.SignUp.route) {
