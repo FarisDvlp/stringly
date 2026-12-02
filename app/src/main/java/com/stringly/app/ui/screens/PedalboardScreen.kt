@@ -1,6 +1,7 @@
 package com.stringly.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -8,129 +9,185 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import com.stringly.app.ui.theme.PrimaryRed
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 data class PedalGearItem(
-    val name: String,
-    val settings: String
+    val name: String = "",
+    val settings: String = ""
 )
 
+data class GearReply(
+    val id: String = "",
+    val author: String = "",
+    val authorUid: String = "",
+    val content: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val likesCount: Int = 0,
+    val likedBy: List<String> = emptyList()
+) {
+    val formattedTime: String
+        get() = formatGearTime(createdAt)
+}
+
 data class PedalSetupPost(
-    val id: Int,
-    val author: String,
-    val songTitle: String,
-    val artist: String,
-    val toneTag: String,
-    val guitarAndAmp: String,
-    val pedals: List<PedalGearItem>,
-    val notes: String,
-    val likes: Int,
-    val replies: Int,
-    val isLiked: Boolean = false
-)
+    val id: String = "",
+    val author: String = "",
+    val authorUid: String = "",
+    val songTitle: String = "",
+    val artist: String = "",
+    val toneTag: String = "Overdrive",
+    val guitarAndAmp: String = "",
+    val pedals: List<PedalGearItem> = emptyList(),
+    val imageUrl: String? = null,
+    val notes: String = "",
+    val likesCount: Int = 0,
+    val likedBy: List<String> = emptyList(),
+    val replyCount: Int = 0,
+    val createdAt: Long = System.currentTimeMillis()
+) {
+    val formattedTime: String
+        get() = formatGearTime(createdAt)
+
+    fun isLikedBy(userUid: String?): Boolean {
+        return userUid != null && likedBy.contains(userUid)
+    }
+}
+
+private fun formatGearTime(timestamp: Long): String {
+    val diff = System.currentTimeMillis() - timestamp
+    val seconds = diff / 1000
+    val minutes = seconds / 60
+    val hours = minutes / 60
+    val days = hours / 24
+
+    return when {
+        seconds < 60 -> "Just now"
+        minutes < 60 -> "${minutes}m ago"
+        hours < 24 -> "${hours}h ago"
+        days < 7 -> "${days}d ago"
+        else -> SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(timestamp))
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PedalboardScreen(
     onBack: () -> Unit = {}
 ) {
-    val setups = remember {
-        mutableStateListOf(
-            PedalSetupPost(
-                id = 1,
-                author = "Mateo R.",
-                songTitle = "Slow Dancing in a Burning Room",
-                artist = "John Mayer",
-                toneTag = "Overdrive",
-                guitarAndAmp = "Fender Stratocaster (Neck) -> Twin Reverb",
-                pedals = listOf(
-                    PedalGearItem("Tube Screamer", "Drive 3 · Tone 6 · Level 7"),
-                    PedalGearItem("Bluesbreaker", "Gain 4 · Tone 5 · Vol 6"),
-                    PedalGearItem("Hall Reverb", "Decay 5 · Mix 4")
-                ),
-                notes = "Roll guitar volume back to 8 for the intro clean breakup, then bring it to 10 on the solo.",
-                likes = 428,
-                replies = 39
-            ),
-            PedalSetupPost(
-                id = 2,
-                author = "Sarah K.",
-                songTitle = "Cherub Rock",
-                artist = "The Smashing Pumpkins",
-                toneTag = "Fuzz",
-                guitarAndAmp = "Stratocaster (Bridge) -> JCM800 Clean",
-                pedals = listOf(
-                    PedalGearItem("Big Muff Pi", "Sustain 9 · Tone 6 · Vol 7"),
-                    PedalGearItem("Phase 90", "Speed 2")
-                ),
-                notes = "Keep the amp clean with plenty of headroom so the Big Muff mids cut through the mix.",
-                likes = 312,
-                replies = 24
-            ),
-            PedalSetupPost(
-                id = 3,
-                author = "David G.",
-                songTitle = "Come As You Are",
-                artist = "Nirvana",
-                toneTag = "Chorus",
-                guitarAndAmp = "Jaguar (Neck) -> Mesa Studio .22",
-                pedals = listOf(
-                    PedalGearItem("Small Clone", "Rate 4 · Depth Switch Up"),
-                    PedalGearItem("DS-1 Distortion", "Dist 6 · Tone 5 · Level 7")
-                ),
-                notes = "Chorus stays on for the whole track; kick in the DS-1 only for the chorus lift.",
-                likes = 264,
-                replies = 18
-            ),
-            PedalSetupPost(
-                id = 4,
-                author = "Elena V.",
-                songTitle = "Where the Streets Have No Name",
-                artist = "U2",
-                toneTag = "Ambient",
-                guitarAndAmp = "Stratocaster (Pos 2) -> Vox AC30",
-                pedals = listOf(
-                    PedalGearItem("Flashback Delay", "Dotted 8th · Feedback 5 · FX 6"),
-                    PedalGearItem("Tube Screamer", "Drive 2 · Tone 7 · Level 6")
-                ),
-                notes = "Set dotted-eighth delay to 126 BPM and let the AC30 chime carry the harmonics.",
-                likes = 195,
-                replies = 15
-            )
-        )
+    val db = remember { FirebaseFirestore.getInstance() }
+    val currentUser = remember { FirebaseAuth.getInstance().currentUser }
+    val currentUid = currentUser?.uid ?: ""
+    val currentUserName = remember(currentUser) {
+        val name = currentUser?.displayName?.ifBlank { null }
+        name?.trim() ?: currentUser?.email?.split("@")?.firstOrNull() ?: "Musician"
     }
 
+    var setups by remember { mutableStateOf<List<PedalSetupPost>>(emptyList()) }
+    var isLoadingSetups by remember { mutableStateOf(true) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedTag by remember { mutableStateOf("All") }
     var showShareSheet by remember { mutableStateOf(false) }
+    var selectedSetupForReplies by remember { mutableStateOf<PedalSetupPost?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
-    val tags = listOf("All", "Overdrive", "Fuzz", "Chorus", "Ambient", "Clean")
-    val filteredSetups = setups.filter { post ->
-        val matchesTag = selectedTag == "All" || post.toneTag.equals(selectedTag, ignoreCase = true)
-        val query = searchQuery.trim()
-        val matchesQuery = query.isEmpty() ||
-            post.songTitle.contains(query, ignoreCase = true) ||
-            post.artist.contains(query, ignoreCase = true) ||
-            post.guitarAndAmp.contains(query, ignoreCase = true) ||
-            post.pedals.any { it.name.contains(query, ignoreCase = true) }
-        matchesTag && matchesQuery
+    val tags = listOf("All", "Overdrive", "Fuzz", "Chorus", "Ambient", "Clean", "Metal")
+
+    // Real-time Firestore Snapshot Listener for Gear Setups
+    DisposableEffect(Unit) {
+        val listener = db.collection("gear_setups")
+            .addSnapshotListener { snapshot, error ->
+                isLoadingSetups = false
+                if (error != null || snapshot == null) return@addSnapshotListener
+
+                val newSetups = snapshot.documents.mapNotNull { doc ->
+                    try {
+                        @Suppress("UNCHECKED_CAST")
+                        val likedByList = (doc.get("likedBy") as? List<String>) ?: emptyList()
+                        @Suppress("UNCHECKED_CAST")
+                        val pedalsRaw = doc.get("pedals") as? List<Map<String, String>> ?: emptyList()
+                        val pedalsList = pedalsRaw.map { map ->
+                            PedalGearItem(
+                                name = map["name"] ?: "",
+                                settings = map["settings"] ?: ""
+                            )
+                        }
+
+                        PedalSetupPost(
+                            id = doc.id,
+                            author = doc.getString("author") ?: "Anonymous",
+                            authorUid = doc.getString("authorUid") ?: "",
+                            songTitle = doc.getString("songTitle") ?: "",
+                            artist = doc.getString("artist") ?: "",
+                            toneTag = doc.getString("toneTag") ?: "Overdrive",
+                            guitarAndAmp = doc.getString("guitarAndAmp") ?: "",
+                            pedals = pedalsList,
+                            imageUrl = doc.getString("imageUrl"),
+                            notes = doc.getString("notes") ?: "",
+                            likesCount = (doc.getLong("likesCount") ?: 0L).toInt(),
+                            likedBy = likedByList,
+                            replyCount = (doc.getLong("replyCount") ?: 0L).toInt(),
+                            createdAt = doc.getLong("createdAt") ?: System.currentTimeMillis()
+                        )
+                    } catch (_: Exception) {
+                        null
+                    }
+                }.sortedByDescending { it.createdAt }
+
+                setups = newSetups
+            }
+
+        onDispose {
+            listener.remove()
+        }
+    }
+
+    val filteredSetups = remember(setups, selectedTag, searchQuery) {
+        setups.filter { post ->
+            val matchesTag = selectedTag == "All" || post.toneTag.equals(selectedTag, ignoreCase = true)
+            val query = searchQuery.trim()
+            val matchesQuery = query.isEmpty() ||
+                    post.songTitle.contains(query, ignoreCase = true) ||
+                    post.artist.contains(query, ignoreCase = true) ||
+                    post.guitarAndAmp.contains(query, ignoreCase = true) ||
+                    post.author.contains(query, ignoreCase = true) ||
+                    post.pedals.any { it.name.contains(query, ignoreCase = true) }
+            matchesTag && matchesQuery
+        }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Pedalboard Setups",
+                        text = "Gear & Pedalboard Forum",
                         style = MaterialTheme.typography.headlineSmall
                     )
                 },
@@ -156,8 +213,9 @@ fun PedalboardScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Share Setup",
-                            style = MaterialTheme.typography.labelSmall
+                            text = "Share Gear",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 },
@@ -177,11 +235,12 @@ fun PedalboardScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Browse guitars, pedal chains, and knob settings shared by players for specific songs.",
+                text = "Share and discuss guitars, amps, pedal chains & knob settings with other players.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            // Search Bar
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -213,6 +272,7 @@ fun PedalboardScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Tag Filter Chips
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -228,7 +288,17 @@ fun PedalboardScreen(
                 }
             }
 
-            if (filteredSetups.isEmpty()) {
+            // Setups List Feed
+            if (isLoadingSetups) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(vertical = 32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                }
+            } else if (filteredSetups.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -246,23 +316,25 @@ fun PedalboardScreen(
                             modifier = Modifier.size(40.dp)
                         )
                         Text(
-                            text = "No matching setups found",
+                            text = if (searchQuery.isBlank()) "No gear setups shared yet." else "No matching gear setups found",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Try another song or pedal name, or share your own rig.",
+                            text = "Be the first to share your guitar & pedal setup with the community!",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        OutlinedButton(
-                            onClick = {
-                                searchQuery = ""
-                                selectedTag = "All"
-                            },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Reset filters")
+                        if (searchQuery.isNotBlank() || selectedTag != "All") {
+                            OutlinedButton(
+                                onClick = {
+                                    searchQuery = ""
+                                    selectedTag = "All"
+                                },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Reset filters")
+                            }
                         }
                     }
                 }
@@ -273,16 +345,38 @@ fun PedalboardScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(filteredSetups, key = { it.id }) { post ->
+                        val isLikedByMe = post.isLikedBy(currentUid)
+
                         PedalSetupCard(
                             post = post,
+                            currentUid = currentUid,
+                            isLikedByMe = isLikedByMe,
                             onToggleLike = {
-                                val idx = setups.indexOfFirst { it.id == post.id }
-                                if (idx != -1) {
-                                    val current = setups[idx]
-                                    setups[idx] = current.copy(
-                                        isLiked = !current.isLiked,
-                                        likes = if (current.isLiked) current.likes - 1 else current.likes + 1
+                                if (currentUid.isBlank()) return@PedalSetupCard
+                                val gearRef = db.collection("gear_setups").document(post.id)
+                                if (isLikedByMe) {
+                                    gearRef.update(
+                                        "likedBy", FieldValue.arrayRemove(currentUid),
+                                        "likesCount", FieldValue.increment(-1)
                                     )
+                                } else {
+                                    gearRef.update(
+                                        "likedBy", FieldValue.arrayUnion(currentUid),
+                                        "likesCount", FieldValue.increment(1)
+                                    )
+                                }
+                            },
+                            onOpenReplies = {
+                                selectedSetupForReplies = post
+                            },
+                            onShare = {
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("Gear setup '${post.songTitle}' link copied!")
+                                }
+                            },
+                            onDeleteSetup = {
+                                if (post.authorUid == currentUid) {
+                                    db.collection("gear_setups").document(post.id).delete()
                                 }
                             }
                         )
@@ -292,40 +386,51 @@ fun PedalboardScreen(
         }
     }
 
+    // Share Setup Bottom Sheet
     if (showShareSheet) {
         ShareSetupBottomSheet(
             onDismiss = { showShareSheet = false },
-            onPublish = { song, artist, tone, guitarAmp, pedalSummary, notes ->
-                val parsedPedals = pedalSummary.split(";")
-                    .mapNotNull { entry ->
-                        val parts = entry.split(":", limit = 2)
-                        val name = parts.getOrNull(0)?.trim().orEmpty()
-                        if (name.isEmpty()) null
-                        else PedalGearItem(
-                            name = name,
-                            settings = parts.getOrNull(1)?.trim().orEmpty().ifEmpty { "Default settings" }
-                        )
-                    }
-                    .ifEmpty { listOf(PedalGearItem("Direct Rig", "Standard settings")) }
-
-                setups.add(
-                    0,
-                    PedalSetupPost(
-                        id = (setups.maxOfOrNull { it.id } ?: 0) + 1,
-                        author = "Leo (You)",
-                        songTitle = song,
-                        artist = artist.ifBlank { "Community Song" },
-                        toneTag = tone,
-                        guitarAndAmp = guitarAmp,
-                        pedals = parsedPedals,
-                        notes = notes.ifBlank { "Shared from my practice rig." },
-                        likes = 1,
-                        replies = 0,
-                        isLiked = true
-                    )
+            onPublish = { song, artist, tone, guitarAmp, pedals, imageUrl, notes ->
+                val newGearData = hashMapOf(
+                    "songTitle" to song,
+                    "artist" to artist,
+                    "toneTag" to tone,
+                    "guitarAndAmp" to guitarAmp,
+                    "pedals" to pedals.map { hashMapOf("name" to it.name, "settings" to it.settings) },
+                    "imageUrl" to imageUrl,
+                    "notes" to notes,
+                    "author" to currentUserName,
+                    "authorUid" to currentUid,
+                    "likesCount" to 0,
+                    "likedBy" to emptyList<String>(),
+                    "replyCount" to 0,
+                    "createdAt" to System.currentTimeMillis()
                 )
+
+                db.collection("gear_setups").add(newGearData)
+                    .addOnSuccessListener {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Gear setup shared successfully!")
+                        }
+                    }
+                    .addOnFailureListener { e ->
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Failed to share gear: ${e.localizedMessage}")
+                        }
+                    }
                 showShareSheet = false
             }
+        )
+    }
+
+    // Replies & Comments Bottom Sheet
+    selectedSetupForReplies?.let { activePost ->
+        GearRepliesBottomSheet(
+            post = activePost,
+            currentUid = currentUid,
+            currentUserName = currentUserName,
+            db = db,
+            onDismiss = { selectedSetupForReplies = null }
         )
     }
 }
@@ -333,7 +438,12 @@ fun PedalboardScreen(
 @Composable
 private fun PedalSetupCard(
     post: PedalSetupPost,
-    onToggleLike: () -> Unit
+    currentUid: String,
+    isLikedByMe: Boolean,
+    onToggleLike: () -> Unit,
+    onOpenReplies: () -> Unit,
+    onShare: () -> Unit,
+    onDeleteSetup: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -345,6 +455,7 @@ private fun PedalSetupCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -352,139 +463,200 @@ private fun PedalSetupCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${post.songTitle} — ${post.artist}",
-                        style = MaterialTheme.typography.titleMedium,
+                        text = if (post.artist.isNotBlank()) "${post.songTitle} — ${post.artist}" else post.songTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Shared by ${post.author}",
+                        text = "Shared by ${post.author} • ${post.formattedTime}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(
-                        text = post.toneTag,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
-
-            // Guitar & Amp
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.MusicNote,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Text(
-                    text = post.guitarAndAmp,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            // Pedal Chain & Knob Settings
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                post.pedals.forEach { pedal ->
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.fillMaxWidth()
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Text(
+                            text = post.toneTag,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+
+                    if (post.authorUid == currentUid && currentUid.isNotBlank()) {
+                        IconButton(
+                            onClick = onDeleteSetup,
+                            modifier = Modifier.size(28.dp)
                         ) {
-                            Text(
-                                text = pedal.name,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = pedal.settings,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Delete setup",
+                                tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
                 }
             }
 
-            Text(
-                text = post.notes,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            // Guitar & Amp
+            if (post.guitarAndAmp.isNotBlank()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MusicNote,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = post.guitarAndAmp,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
 
+            // Pedalboard Photo Attachment
+            if (!post.imageUrl.isNullOrEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                ) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(post.imageUrl)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "Pedalboard gear image",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+
+            // Pedal Chain & Knob Settings
+            if (post.pedals.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    post.pedals.forEach { pedal ->
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = pedal.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = pedal.settings,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (post.notes.isNotBlank()) {
+                Text(
+                    text = post.notes,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f))
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Action bar: Likes, Comments, Share
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TextButton(
-                        onClick = onToggleLike,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    // Like Button
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onToggleLike() }
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = if (post.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            imageVector = if (isLikedByMe) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                             contentDescription = "Like setup",
-                            tint = if (post.isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (isLikedByMe) PrimaryRed else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "${post.likes}",
+                            text = "${post.likesCount}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            fontWeight = if (isLikedByMe) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isLikedByMe) PrimaryRed else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+
+                    // Comments / Replies Button
                     Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onOpenReplies() }
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.ChatBubbleOutline,
-                            contentDescription = null,
+                            contentDescription = "Replies",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "${post.replies} replies",
+                            text = "${post.replyCount} replies",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface),
-                    contentAlignment = Alignment.Center
+
+                IconButton(
+                    onClick = onShare,
+                    modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = "Share setup",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(15.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
@@ -496,15 +668,18 @@ private fun PedalSetupCard(
 @Composable
 private fun ShareSetupBottomSheet(
     onDismiss: () -> Unit,
-    onPublish: (song: String, artist: String, tone: String, guitarAmp: String, pedals: String, notes: String) -> Unit
+    onPublish: (song: String, artist: String, tone: String, guitarAmp: String, pedals: List<PedalGearItem>, imageUrl: String?, notes: String) -> Unit
 ) {
     var song by remember { mutableStateOf("") }
     var artist by remember { mutableStateOf("") }
     var tone by remember { mutableStateOf("Overdrive") }
     var guitarAmp by remember { mutableStateOf("") }
-    var pedals by remember { mutableStateOf("") }
+    var rawPedalsText by remember { mutableStateOf("") }
+    var imageUrl by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
     var errorText by remember { mutableStateOf<String?>(null) }
+
+    val toneTags = listOf("Overdrive", "Fuzz", "Chorus", "Ambient", "Clean", "Metal")
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -518,45 +693,84 @@ private fun ShareSetupBottomSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Share Song Setup",
+                text = "Share Gear & Pedalboard Setup",
                 style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             OutlinedTextField(
                 value = song,
                 onValueChange = { song = it; errorText = null },
-                label = { Text("Song Title *") },
+                label = { Text("Song Title / Rig Name *") },
+                placeholder = { Text("e.g., Slow Dancing in a Burning Room") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             )
             OutlinedTextField(
                 value = artist,
                 onValueChange = { artist = it },
-                label = { Text("Artist") },
+                label = { Text("Artist (Optional)") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             )
+
+            // Tone Tag Filter Chips
+            Text(
+                text = "Tone Style",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                toneTags.forEach { tag ->
+                    FilterChip(
+                        selected = tone == tag,
+                        onClick = { tone = tag },
+                        label = { Text(text = tag, style = MaterialTheme.typography.labelSmall) }
+                    )
+                }
+            }
+
             OutlinedTextField(
                 value = guitarAmp,
                 onValueChange = { guitarAmp = it; errorText = null },
                 label = { Text("Guitar & Amp *") },
                 placeholder = { Text("e.g., Fender Strat -> Twin Reverb") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             )
             OutlinedTextField(
-                value = pedals,
-                onValueChange = { pedals = it },
-                label = { Text("Pedals & Settings (Pedal: Settings; ...)") },
-                placeholder = { Text("Tube Screamer: Drive 3 · Tone 6; Delay: Mix 4") },
-                modifier = Modifier.fillMaxWidth()
+                value = rawPedalsText,
+                onValueChange = { rawPedalsText = it },
+                label = { Text("Pedal Chain & Settings (Pedal: Setting; ...)") },
+                placeholder = { Text("Tube Screamer: Drive 3 · Tone 6; Bluesbreaker: Gain 4") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            )
+            OutlinedTextField(
+                value = imageUrl,
+                onValueChange = { imageUrl = it },
+                label = { Text("Pedalboard Photo URL (Optional)") },
+                placeholder = { Text("https://example.com/gear.jpg") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             )
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Playing Notes") },
-                modifier = Modifier.fillMaxWidth()
+                label = { Text("Playing Notes / Tips") },
+                placeholder = { Text("e.g. Roll guitar volume back for clean tone...") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             )
 
             if (errorText != null) {
@@ -569,7 +783,8 @@ private fun ShareSetupBottomSheet(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = onDismiss) {
                     Text("Cancel")
@@ -580,13 +795,329 @@ private fun ShareSetupBottomSheet(
                         if (song.isBlank() || guitarAmp.isBlank()) {
                             errorText = "Please enter both the song title and your guitar/amp."
                         } else {
-                            onPublish(song.trim(), artist.trim(), tone, guitarAmp.trim(), pedals.trim(), notes.trim())
+                            val parsedPedals = rawPedalsText.split(";")
+                                .mapNotNull { entry ->
+                                    val parts = entry.split(":", limit = 2)
+                                    val name = parts.getOrNull(0)?.trim().orEmpty()
+                                    if (name.isEmpty()) null
+                                    else PedalGearItem(
+                                        name = name,
+                                        settings = parts.getOrNull(1)?.trim().orEmpty().ifEmpty { "Standard settings" }
+                                    )
+                                }
+
+                            onPublish(
+                                song.trim(),
+                                artist.trim(),
+                                tone,
+                                guitarAmp.trim(),
+                                parsedPedals,
+                                imageUrl.trim().ifBlank { null },
+                                notes.trim()
+                            )
                         }
                     },
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("Publish Setup")
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GearRepliesBottomSheet(
+    post: PedalSetupPost,
+    currentUid: String,
+    currentUserName: String,
+    db: FirebaseFirestore,
+    onDismiss: () -> Unit
+) {
+    var replies by remember { mutableStateOf<List<GearReply>>(emptyList()) }
+    var isLoadingReplies by remember { mutableStateOf(true) }
+    var replyInput by remember { mutableStateOf("") }
+    var replyError by remember { mutableStateOf<String?>(null) }
+
+    // Real-time listener for gear setup replies
+    DisposableEffect(post.id) {
+        val listener = db.collection("gear_setups")
+            .document(post.id)
+            .collection("replies")
+            .orderBy("createdAt", Query.Direction.ASCENDING)
+            .addSnapshotListener { snapshot, error ->
+                isLoadingReplies = false
+                if (error != null || snapshot == null) return@addSnapshotListener
+
+                val newReplies = snapshot.documents.mapNotNull { doc ->
+                    try {
+                        @Suppress("UNCHECKED_CAST")
+                        val likedByList = (doc.get("likedBy") as? List<String>) ?: emptyList()
+                        GearReply(
+                            id = doc.id,
+                            author = doc.getString("author") ?: "Anonymous",
+                            authorUid = doc.getString("authorUid") ?: "",
+                            content = doc.getString("content") ?: "",
+                            createdAt = doc.getLong("createdAt") ?: System.currentTimeMillis(),
+                            likesCount = (doc.getLong("likesCount") ?: 0L).toInt(),
+                            likedBy = likedByList
+                        )
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+                replies = newReplies
+            }
+
+        onDispose {
+            listener.remove()
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 16.dp)
+        ) {
+            Text(
+                text = "Gear Discussion & Questions",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Summary of Original Gear Setup
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(
+                        text = "${post.songTitle} (${post.guitarAndAmp})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Shared by ${post.author} • ${post.toneTag}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Replies List
+            if (isLoadingReplies) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(140.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                }
+            } else if (replies.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No questions or comments yet. Ask about this rig!",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 280.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(replies, key = { it.id }) { reply ->
+                        val isReplyLikedByMe = currentUid.isNotBlank() && reply.likedBy.contains(currentUid)
+
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(28.dp)
+                                                .clip(CircleShape)
+                                                .background(MaterialTheme.colorScheme.primary),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = reply.author.firstOrNull()?.uppercase() ?: "U",
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        }
+                                        Text(
+                                            text = reply.author,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+
+                                    Text(
+                                        text = reply.formattedTime,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(6.dp))
+
+                                Text(
+                                    text = reply.content,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+
+                                Spacer(modifier = Modifier.height(6.dp))
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .clickable {
+                                                if (currentUid.isBlank()) return@clickable
+                                                val replyRef = db.collection("gear_setups")
+                                                    .document(post.id)
+                                                    .collection("replies")
+                                                    .document(reply.id)
+
+                                                if (isReplyLikedByMe) {
+                                                    replyRef.update(
+                                                        "likedBy", FieldValue.arrayRemove(currentUid),
+                                                        "likesCount", FieldValue.increment(-1)
+                                                    )
+                                                } else {
+                                                    replyRef.update(
+                                                        "likedBy", FieldValue.arrayUnion(currentUid),
+                                                        "likesCount", FieldValue.increment(1)
+                                                    )
+                                                }
+                                            }
+                                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isReplyLikedByMe) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                            contentDescription = "Like reply",
+                                            tint = if (isReplyLikedByMe) PrimaryRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Text(
+                                            text = "${reply.likesCount}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (isReplyLikedByMe) PrimaryRed else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Reply input bar
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = replyInput,
+                    onValueChange = { replyInput = it; replyError = null },
+                    placeholder = { Text("Ask about guitar, amp, or pedal knob settings...") },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    shape = RoundedCornerShape(20.dp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send)
+                )
+
+                IconButton(
+                    onClick = {
+                        if (replyInput.isNotBlank()) {
+                            val text = replyInput.trim()
+                            replyInput = ""
+
+                            val newReplyData = hashMapOf(
+                                "author" to currentUserName,
+                                "authorUid" to currentUid,
+                                "content" to text,
+                                "createdAt" to System.currentTimeMillis(),
+                                "likesCount" to 0,
+                                "likedBy" to emptyList<String>()
+                            )
+
+                            db.collection("gear_setups")
+                                .document(post.id)
+                                .collection("replies")
+                                .add(newReplyData)
+
+                            db.collection("gear_setups")
+                                .document(post.id)
+                                .update("replyCount", FieldValue.increment(1))
+                        } else {
+                            replyError = "Comment cannot be empty."
+                        }
+                    },
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "Send comment",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            if (replyError != null) {
+                Text(
+                    text = replyError!!,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                )
             }
         }
     }

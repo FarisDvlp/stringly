@@ -48,12 +48,13 @@ fun ProfileScreen(
     var mainAmp by remember { mutableStateOf("Boss Katana 50") }
 
     var userJamPostsCount by remember { mutableIntStateOf(0) }
+    var userGearSetupsCount by remember { mutableIntStateOf(0) }
 
     DisposableEffect(currentUid) {
         if (currentUid.isBlank()) {
             onDispose { }
         } else {
-            val listener = FirebaseFirestore.getInstance()
+            val jamListener = FirebaseFirestore.getInstance()
                 .collection("jam_posts")
                 .whereEqualTo("authorUid", currentUid)
                 .addSnapshotListener { snapshot, error ->
@@ -61,7 +62,18 @@ fun ProfileScreen(
                         userJamPostsCount = snapshot.size()
                     }
                 }
-            onDispose { listener.remove() }
+            val gearListener = FirebaseFirestore.getInstance()
+                .collection("gear_setups")
+                .whereEqualTo("authorUid", currentUid)
+                .addSnapshotListener { snapshot, error ->
+                    if (error == null && snapshot != null) {
+                        userGearSetupsCount = snapshot.size()
+                    }
+                }
+            onDispose {
+                jamListener.remove()
+                gearListener.remove()
+            }
         }
     }
 
@@ -279,7 +291,7 @@ fun ProfileScreen(
                             onClick = { onNavigateTo("tabs") }
                         )
                         ActivityStatTile(
-                            count = "4",
+                            count = "$userGearSetupsCount",
                             label = "Setups",
                             modifier = Modifier.weight(1f),
                             onClick = { onNavigateTo("pedalboard") }
