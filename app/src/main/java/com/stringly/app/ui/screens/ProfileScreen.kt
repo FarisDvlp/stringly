@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
+import com.stringly.app.chordfeedback.progress.LearnedChordsManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,6 +47,10 @@ fun ProfileScreen(
     var skillLevel by remember { mutableStateOf("Intermediate") }
     var mainGuitar by remember { mutableStateOf("Fender Player Stratocaster") }
     var mainAmp by remember { mutableStateOf("Boss Katana 50") }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val learnedChordsRepo = remember(context) { LearnedChordsManager.getInstance(context) }
+    val learnedChords by learnedChordsRepo.learnedChords.collectAsState()
 
     var userJamPostsCount by remember { mutableIntStateOf(0) }
     var userGearSetupsCount by remember { mutableIntStateOf(0) }
@@ -280,28 +285,41 @@ fun ProfileScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        ActivityStatTile(
-                            count = "5",
-                            label = "Songs",
-                            modifier = Modifier.weight(1f),
-                            onClick = { onNavigateTo("tabs") }
-                        )
-                        ActivityStatTile(
-                            count = "$userGearSetupsCount",
-                            label = "Setups",
-                            modifier = Modifier.weight(1f),
-                            onClick = { onNavigateTo("pedalboard") }
-                        )
-                        ActivityStatTile(
-                            count = "$userJamPostsCount",
-                            label = "Jam Posts",
-                            modifier = Modifier.weight(1f),
-                            onClick = { onNavigateTo("jam-spot") }
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            ActivityStatTile(
+                                count = "${learnedChords.size}",
+                                label = "Chords Learned",
+                                modifier = Modifier.weight(1f),
+                                onClick = { onNavigateTo("chords") }
+                            )
+                            ActivityStatTile(
+                                count = "5",
+                                label = "Songs",
+                                modifier = Modifier.weight(1f),
+                                onClick = { onNavigateTo("tabs") }
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            ActivityStatTile(
+                                count = "$userGearSetupsCount",
+                                label = "Setups",
+                                modifier = Modifier.weight(1f),
+                                onClick = { onNavigateTo("pedalboard") }
+                            )
+                            ActivityStatTile(
+                                count = "$userJamPostsCount",
+                                label = "Jam Posts",
+                                modifier = Modifier.weight(1f),
+                                onClick = { onNavigateTo("jam-spot") }
+                            )
+                        }
                     }
                 }
             }
@@ -392,6 +410,49 @@ fun ProfileScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+
+            val isDebugBuild = remember(context) {
+                (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+            }
+
+            // Developer Tools (Debug Build Only)
+            if (isDebugBuild) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "Developer Tools",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        OutlinedButton(
+                            onClick = { onNavigateTo("chord-reference-test") },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.BugReport,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Chord Reference Test")
+                        }
+                        Text(
+                            text = "QA tool to test the seven genuine Major chord reference recordings (A–G).",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
