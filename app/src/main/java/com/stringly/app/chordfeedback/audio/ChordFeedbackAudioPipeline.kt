@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.coroutineContext
@@ -59,6 +60,9 @@ class ChordFeedbackAudioPipeline(
     private val _pipelineState = MutableStateFlow(PipelineStatusState())
     val pipelineState: StateFlow<PipelineStatusState> = _pipelineState.asStateFlow()
 
+    @Volatile
+    internal var onBeforeWindowClassifyTestSeam: (() -> Unit)? = null
+
     /**
      * Updates the current target [ChordDefinition] for live classification atomically.
      * Increments [TargetSnapshot.version] and clears stale [ChordDetectionResult] so UI immediately
@@ -71,10 +75,12 @@ class ChordFeedbackAudioPipeline(
         synchronized(targetLock) {
             if (!target.rootNote.equals(currentTargetSnapshot.chord.rootNote, ignoreCase = true)) {
                 currentTargetSnapshot = TargetSnapshot(target, currentTargetSnapshot.version + 1L)
-                _pipelineState.value = _pipelineState.value.copy(
-                    latestResult = null,
-                    processingError = null
-                )
+                _pipelineState.update { current ->
+                    current.copy(
+                        latestResult = null,
+                        processingError = null
+                    )
+                }
             }
         }
     }
@@ -104,10 +110,12 @@ class ChordFeedbackAudioPipeline(
         stopCollecting() // Clean up any previous job
 
         isCollectingFlag.set(true)
-        _pipelineState.value = _pipelineState.value.copy(
-            isCollecting = true,
-            processingError = null
-        )
+        _pipelineState.update { current ->
+            current.copy(
+                isCollecting = true,
+                processingError = null
+            )
+        }
 
         collectionJob = processingScope.launch(start = CoroutineStart.UNDISPATCHED) {
             val myJob = coroutineContext[Job]!!
@@ -137,9 +145,11 @@ class ChordFeedbackAudioPipeline(
                 if (isFrameGap || isSampleRateChanged) {
                     pcmAccumulator.clear()
                     discontinuityCount++
-                    _pipelineState.value = _pipelineState.value.copy(
-                        discontinuityCount = discontinuityCount
-                    )
+                    _pipelineState.update { current ->
+                        current.copy(
+                            discontinuityCount = discontinuityCount
+                        )
+                    }
                 }
 
                 lastFrameNumber = frameNum
@@ -160,6 +170,9 @@ class ChordFeedbackAudioPipeline(
                     // Atomically capture current target snapshot before DSP
                     val snapshot = getTargetSnapshot()
 
+                    // Optional test seam for deterministic target-switch testing during in-progress DSP
+                    onBeforeWindowClassifyTestSeam?.invoke()
+
                     // DSP Pipeline: SignalProcessor -> ChromaExtractor -> MajorChordClassifier
                     try {
                         val spectrum = ChordSignalProcessor.processWindow(window, sampleRate)
@@ -169,12 +182,14 @@ class ChordFeedbackAudioPipeline(
                         synchronized(targetLock) {
                             if (collectionJob === myJob && currentTargetSnapshot.version == snapshot.version) {
                                 processedCount++
-                                _pipelineState.value = _pipelineState.value.copy(
-                                    processedWindowCount = processedCount,
-                                    latestResult = result,
-                                    lastProcessedSampleRate = sampleRate,
-                                    processingError = null
-                                )
+                                _pipelineState.update { current ->
+                                    current.copy(
+                                        processedWindowCount = processedCount,
+                                        latestResult = result,
+                                        lastProcessedSampleRate = sampleRate,
+                                        processingError = null
+                                    )
+                                }
                             }
                         }
                     } catch (e: CancellationException) {
@@ -182,9 +197,11 @@ class ChordFeedbackAudioPipeline(
                     } catch (e: Exception) {
                         synchronized(targetLock) {
                             if (collectionJob === myJob && currentTargetSnapshot.version == snapshot.version) {
-                                _pipelineState.value = _pipelineState.value.copy(
-                                    processingError = e.localizedMessage ?: "DSP pipeline processing error"
-                                )
+                                _pipelineState.update { current ->
+                                    current.copy(
+                                        processingError = e.localizedMessage ?: "DSP pipeline processing error"
+                                    )
+                                }
                             }
                         }
                     }
@@ -200,15 +217,23 @@ class ChordFeedbackAudioPipeline(
         } catch (e: CancellationException) {
             throw e // Rethrow CancellationException so coroutine cancels cleanly without setting processingError
         } catch (e: Exception) {
-            if (collectionJob === myJob) {
-                _pipelineState.value = _pipelineState.value.copy(
-                    processingError = e.localizedMessage ?: "Audio pipeline collection exception"
-                )
+            synchronized(targetLock) {
+                if (collectionJob === myJob) {
+                    _pipelineState.update { current ->
+                        current.copy(
+                            processingError = e.localizedMessage ?: "Audio pipeline collection exception"
+                        )
+                    }
+                }
             }
         } finally {
-            if (collectionJob === myJob) {
-                isCollectingFlag.set(false)
-                _pipelineState.value = _pipelineState.value.copy(isCollecting = false)
+            synchronized(targetLock) {
+                if (collectionJob === myJob) {
+                    isCollectingFlag.set(false)
+                    _pipelineState.update { current ->
+                        current.copy(isCollecting = false)
+                    }
+                }
             }
         }
     }
@@ -221,7 +246,9 @@ class ChordFeedbackAudioPipeline(
         isCollectingFlag.set(false)
         collectionJob?.cancel()
         collectionJob = null
-        _pipelineState.value = _pipelineState.value.copy(isCollecting = false)
+        _pipelineState.update { current ->
+            current.copy(isCollecting = false)
+        }
     }
 
     /**

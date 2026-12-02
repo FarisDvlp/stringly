@@ -244,6 +244,49 @@ class ChordFeedbackAudioPipelineTest {
     }
 
     @Test
+    fun testTargetSelectionDuringInProgressDspOperationCannotPublishStaleResult() = runTest {
+        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
+        val testScope = TestScope(testDispatcher)
+
+        val frameFlow = MutableSharedFlow<ChordAudioFrame>(
+            extraBufferCapacity = 64,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST
+        )
+        val pipeline = ChordFeedbackAudioPipeline(frameFlow, testScope)
+        pipeline.setTargetChord(ChordDefinitions.A_MAJOR)
+
+        // Test seam: when window classification is about to run, switch target to C Major!
+        pipeline.onBeforeWindowClassifyTestSeam = {
+            pipeline.setTargetChord(ChordDefinitions.C_MAJOR)
+        }
+
+        pipeline.startCollecting()
+
+        // Emit 8 frames (16,384 samples) for target A Major
+        for (f in 1L..8L) {
+            frameFlow.emit(createSyntheticFrame(f, samplesCount = 2048, freqHz = 440.0))
+        }
+
+        // Because target changed to C Major while processing window 1 (originally captured for A Major),
+        // the stale result was discarded and latestResult remains null!
+        assertNull(pipeline.pipelineState.value.latestResult)
+        assertEquals("C Major", pipeline.getTargetChord().fullName)
+
+        // Clear test seam for next window
+        pipeline.onBeforeWindowClassifyTestSeam = null
+
+        // Emit next 4 frames (8,192 samples -> 2nd window)
+        for (f in 9L..12L) {
+            frameFlow.emit(createSyntheticFrame(f, samplesCount = 2048, freqHz = 261.63))
+        }
+
+        // Second window is classified for C Major and published cleanly!
+        val result = pipeline.pipelineState.value.latestResult
+        assertNotNull(result)
+        assertEquals("C Major", result!!.targetChord.fullName)
+    }
+
+    @Test
     fun testNormalStopCollectingDoesNotSetProcessingError() = runTest {
         val testDispatcher = UnconfinedTestDispatcher(testScheduler)
         val testScope = TestScope(testDispatcher)
