@@ -30,6 +30,7 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object Profile : Screen("profile", "Profile", Icons.Default.Person)
     object Login : Screen( route = "login", title="Login", Icons.Default.Login)
     object SignUp : Screen( route = "signup", title = "Sign Up", Icons.Default.HowToReg)
+    object ChordReferenceTest : Screen("chord-reference-test", "Chord QA", Icons.Default.BugReport)
 }
 
 class MainActivity : ComponentActivity() {
@@ -208,6 +209,11 @@ class MainActivity : ComponentActivity() {
                                         launchSingleTop = true
                                     }
                                 }
+                            )
+                        }
+                        composable(Screen.ChordReferenceTest.route) {
+                            ChordReferenceTestScreen(
+                                onBack = { navController.popBackStack() }
                             )
                         }
                     }

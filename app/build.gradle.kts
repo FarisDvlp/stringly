@@ -9,6 +9,9 @@ android {
     namespace = "com.stringly.app"
     compileSdk = 35
 
+    androidResources {
+        noCompress += "wav"
+    }
     defaultConfig {
         applicationId = "com.stringly.app"
         minSdk = 26
@@ -61,4 +64,7 @@ dependencies {
     implementation(libs.coil.compose)
 
     debugImplementation(libs.androidx.ui.tooling)
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }

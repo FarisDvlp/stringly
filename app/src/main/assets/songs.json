@@ -1,0 +1,4356 @@
+[
+{
+  "id": "song_001",
+  "title": "Akad",
+  "artist": "Payung Teduh",
+  "originalKey": "F#m",
+  "tuning": "E A D G B E",
+  "capoFret": 2,
+  "difficulty": "Medium",
+  "noCapoDifficulty": "Hard",
+  "chordSheet": {
+    "sections": [
+      {
+        "name": "Intro",
+        "lines": [
+          {
+            "chords": [
+              { "chord": "Em", "position": 0 },
+              { "chord": "A", "position": 4 }
+            ],
+            "lyric": "",
+            "repeatCount": 3
+          },
+          {
+            "chords": [
+              { "chord": "D", "position": 0 }
+            ],
+            "lyric": ""
+          }
+        ]
+      },
+
+      {
+        "name": "Verse 1",
+        "lines": [
+          {
+            "chords": [
+              { "chord": "G", "position": 0 }
+            ],
+            "lyric": "Betapa bahagianya hatiku saat"
+          },
+          {
+            "chords": [
+              { "chord": "Am", "position": 9 }
+            ],
+            "lyric": "Ku duduk berdua denganmu"
+          },
+          {
+            "chords": [
+              { "chord": "C", "position": 3 }
+            ],
+            "lyric": "Berjalan bersamamu"
+          },
+          {
+            "chords": [
+              { "chord": "G", "position": 6 }
+            ],
+            "lyric": "Menarilah denganku"
+          },
+          {
+            "chords": [
+              { "chord": "G", "position": 0 }
+            ],
+            "lyric": "Namun, bila hari ini adalah yang terakhir"
+          },
+          {
+            "chords": [
+              { "chord": "Am", "position": 5 }
+            ],
+            "lyric": "Namun, ku tetap bahagia"
+          },
+          {
+            "chords": [
+              { "chord": "C", "position": 3 }
+            ],
+            "lyric": "Selalu kusyukuri"
+          },
+          {
+            "chords": [
+              { "chord": "G", "position": 6 }
+            ],
+            "lyric": "Begitulah adanya"
+          }
+        ]
+      },
+      {
+        "name": "Pre-Chorus 1",
+        "lines": [
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 },
+              { "chord": "D", "position": 22 }
+            ],
+            "lyric": "Namun, bila kau ingin sendiri"
+          },
+          {
+            "chords": [
+              { "chord": "Bm", "position": 0 },
+              { "chord": "E", "position": 27 }
+            ],
+            "lyric": "Cepat, cepatlah, sampaikan kepadaku"
+          },
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 }
+            ],
+            "lyric": "Agar ku tak berharap"
+          },
+          {
+            "chords": [
+              { "chord": "D", "position": 0 }
+            ],
+            "lyric": "Dan buat kau bersedih"
+          }
+        ]
+      },
+      {
+        "name": "Chorus 1",
+        "lines": [
+          {
+            "chords": [
+              { "chord": "G", "position": 0 },
+              { "chord": "Bm", "position": 19 }
+            ],
+            "lyric": "Bila nanti saatnya t'lah tiba"
+          },
+          {
+            "chords": [
+              { "chord": "Dm", "position": 0 },
+              { "chord": "E", "position": 13 },
+              { "chord": "Am", "position": 21 }
+            ],
+            "lyric": "Ku ingin kau menjadi istriku"
+          },
+          {
+            "chords": [
+              { "chord": "C", "position": 0 },
+              { "chord": "D", "position": 9 },
+              { "chord": "Bm", "position": 19 },
+              { "chord": "Em", "position": 31 }
+            ],
+            "lyric": "Berjalan bersamamu dalam terik dan hujan"
+          },
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 },
+              { "chord": "D", "position": 25 }
+            ],
+            "lyric": "Berlarian ke sana kemari dan tertawa"
+          }
+        ]
+      },
+      {
+        "name": "Outro 1",
+        "lines": [
+          {
+            "chords": [
+              { "chord": "G", "position": 0 },
+              { "chord": "Bm", "position": 17 }
+            ],
+            "lyric": "Namun, bila saat berpisah t'lah tiba"
+          },
+          {
+            "chords": [
+              { "chord": "Dm", "position": 0 },
+              { "chord": "E", "position": 11 },
+              { "chord": "Am", "position": 19 }
+            ],
+            "lyric": "Izinkan ku menjaga dirimu"
+          },
+          {
+            "chords": [
+              { "chord": "C", "position": 0 },
+              { "chord": "D", "position": 7 },
+              { "chord": "Bm", "position": 17 },
+              { "chord": "Em", "position": 28 }
+            ],
+            "lyric": "Berdua menikmati pelukan di ujung waktu"
+          },
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 },
+              { "chord": "D", "position": 12 },
+              { "chord": "G", "position": 19 }
+            ],
+            "lyric": "Sudilah kau temani diriku"
+          }
+        ]
+      },
+      {
+        "name": "Pre-Chorus 2",
+        "lines": [
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 },
+              { "chord": "D", "position": 22 }
+            ],
+            "lyric": "Namun, bila kau ingin sendiri"
+          },
+          {
+            "chords": [
+              { "chord": "Bm", "position": 0 },
+              { "chord": "E", "position": 27 }
+            ],
+            "lyric": "Cepat, cepatlah, sampaikan kepadaku"
+          },
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 }
+            ],
+            "lyric": "Agar ku tak berharap"
+          },
+          {
+            "chords": [
+              { "chord": "D", "position": 0 }
+            ],
+            "lyric": "Dan buat kau bersedih"
+          }
+        ]
+      },
+      {
+        "name": "Chorus 2",
+        "lines": [
+          {
+            "chords": [
+              { "chord": "G", "position": 0 },
+              { "chord": "Bm", "position": 19 }
+            ],
+            "lyric": "Bila nanti saatnya t'lah tiba"
+          },
+          {
+            "chords": [
+              { "chord": "Dm", "position": 0 },
+              { "chord": "E", "position": 13 },
+              { "chord": "Am", "position": 21 }
+            ],
+            "lyric": "Ku ingin kau menjadi istriku"
+          },
+          {
+            "chords": [
+              { "chord": "C", "position": 0 },
+              { "chord": "D", "position": 9 },
+              { "chord": "Bm", "position": 19 },
+              { "chord": "Em", "position": 31 }
+            ],
+            "lyric": "Berjalan bersamamu dalam terik dan hujan"
+          },
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 },
+              { "chord": "D", "position": 25 }
+            ],
+            "lyric": "Berlarian ke sana kemari dan tertawa"
+          }
+        ]
+      },
+      {
+        "name": "Outro 2",
+        "lines": [
+          {
+            "chords": [
+              { "chord": "G", "position": 0 },
+              { "chord": "Bm", "position": 17 }
+            ],
+            "lyric": "Namun, bila saat berpisah t'lah tiba"
+          },
+          {
+            "chords": [
+              { "chord": "Dm", "position": 0 },
+              { "chord": "E", "position": 11 },
+              { "chord": "Am", "position": 19 }
+            ],
+            "lyric": "Izinkan ku menjaga dirimu"
+          },
+          {
+            "chords": [
+              { "chord": "C", "position": 0 },
+              { "chord": "D", "position": 7 },
+              { "chord": "Bm", "position": 17 },
+              { "chord": "Em", "position": 28 }
+            ],
+            "lyric": "Berdua menikmati pelukan di ujung waktu"
+          },
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 },
+              { "chord": "D", "position": 12 },
+              { "chord": "G", "position": 19 }
+            ],
+            "lyric": "Sudilah kau temani diriku"
+          }
+        ]
+      },
+
+      {
+        "name": "Coda",
+        "lines": [
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 },
+              { "chord": "D", "position": 12 },
+              { "chord": "G", "position": 20 }
+            ],
+            "lyric": "Sudilah kau menjadi temanku"
+          },
+          {
+            "chords": [
+              { "chord": "Am", "position": 0 },
+              { "chord": "D", "position": 12 }
+            ],
+            "lyric": "Sudilah kau menjadi istriku"
+          }
+        ]
+      }
+
+    ]
+  },
+  "guitarTab": null
+},
+
+  {
+    "id": "song_002",
+    "title": "Hijrah ke London",
+    "artist": "The Changcuters",
+    "originalKey": "A",
+    "tuning": "E A D G B E",
+    "capoFret": null,
+    "difficulty": "Medium",
+    "noCapoDifficulty": null,
+    "chordSheet": {
+      "sections": [
+        {
+          "name": "Intro",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 7
+                },
+                {
+                  "chord": "D",
+                  "position": 10
+                },
+                {
+                  "chord": "C#m",
+                  "position": 12
+                },
+                {
+                  "chord": "Bm",
+                  "position": 17
+                },
+                {
+                  "chord": "A",
+                  "position": 21
+                }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 14
+                }
+              ],
+              "lyric": "Kau berkelana"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "D",
+                  "position": 15
+                },
+                {
+                  "chord": "A",
+                  "position": 28
+                }
+              ],
+              "lyric": "Ke negara sepak bola"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                }
+              ],
+              "lyric": "Bukan Italia"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "D",
+                  "position": 15
+                },
+                {
+                  "chord": "A",
+                  "position": 28
+                }
+              ],
+              "lyric": "Bukan juga Argentina"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 13
+                },
+                {
+                  "chord": "D",
+                  "position": 20
+                },
+                {
+                  "chord": "C#m",
+                  "position": 23
+                },
+                {
+                  "chord": "Bm",
+                  "position": 27
+                },
+                {
+                  "chord": "D",
+                  "position": 31
+                },
+                {
+                  "chord": "C#m",
+                  "position": 34
+                },
+                {
+                  "chord": "Bm",
+                  "position": 38
+                },
+                {
+                  "chord": "A",
+                  "position": 42
+                }
+              ],
+              "lyric": "Ohoho... Ohoho..."
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 13
+                }
+              ],
+              "lyric": "Ditinggal cinta"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "D",
+                  "position": 15
+                },
+                {
+                  "chord": "A",
+                  "position": 28
+                }
+              ],
+              "lyric": "Buat aku tak berdaya"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                }
+              ],
+              "lyric": "Gundah gulana"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "D",
+                  "position": 15
+                },
+                {
+                  "chord": "A",
+                  "position": 28
+                }
+              ],
+              "lyric": "Ingin aku menyusulnya"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 13
+                },
+                {
+                  "chord": "D",
+                  "position": 20
+                },
+                {
+                  "chord": "C#m",
+                  "position": 23
+                },
+                {
+                  "chord": "Bm",
+                  "position": 27
+                },
+                {
+                  "chord": "D",
+                  "position": 31
+                },
+                {
+                  "chord": "C#m",
+                  "position": 34
+                },
+                {
+                  "chord": "Bm",
+                  "position": 38
+                }
+              ],
+              "lyric": "Ohoho... Ohoho...(2X)"
+            }
+          ]
+        },
+        {
+          "name": "Bridge 1",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 7
+                }
+              ],
+              "lyric": "Dia jauh"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 7
+                }
+              ],
+              "lyric": "Dia jauh"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 7
+                }
+              ],
+              "lyric": "Aku rindu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "E",
+                  "position": 7
+                }
+              ],
+              "lyric": "Aku rindu"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 9
+                },
+                {
+                  "chord": "Bm",
+                  "position": 23
+                }
+              ],
+              "lyric": "London, London..."
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "A",
+                  "position": 13
+                }
+              ],
+              "lyric": "Ingin ku kesana"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 13
+                }
+              ],
+              "lyric": "London, London..."
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "A",
+                  "position": 15
+                }
+              ],
+              "lyric": "Pergi menyusulnya..."
+            }
+          ]
+        },
+        {
+          "name": "Interlude 1",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 7
+                },
+                {
+                  "chord": "D",
+                  "position": 11
+                }
+              ],
+              "lyric": "",
+              "repeatCount": 4
+            }
+          ]
+        },
+        {
+          "name": "Bridge 2",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 7
+                }
+              ],
+              "lyric": "Dia jauh"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 7
+                }
+              ],
+              "lyric": "Dia jauh"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 7
+                }
+              ],
+              "lyric": "Aku rindu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "E",
+                  "position": 7
+                }
+              ],
+              "lyric": "Aku rindu"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 9
+                },
+                {
+                  "chord": "Bm",
+                  "position": 23
+                }
+              ],
+              "lyric": "London, London..."
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "A",
+                  "position": 13
+                }
+              ],
+              "lyric": "Ingin ku kesana"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 13
+                }
+              ],
+              "lyric": "London, London..."
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "A",
+                  "position": 15
+                }
+              ],
+              "lyric": "Pergi menyusulnya..."
+            }
+          ]
+        },
+        {
+          "name": "Interlude 2",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 7
+                },
+                {
+                  "chord": "D",
+                  "position": 11
+                }
+              ],
+              "lyric": "",
+              "repeatCount": 4
+            }
+          ]
+        },
+        {
+          "name": "Outro",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 2
+                },
+                {
+                  "chord": "E",
+                  "position": 5
+                },
+                {
+                  "chord": "D",
+                  "position": 7
+                },
+                {
+                  "chord": "A",
+                  "position": 9
+                }
+              ],
+              "lyric": ""
+            }
+          ]
+        }
+      ]
+    },
+    "guitarTab": null
+  },
+  {
+    "id": "song_003",
+    "title": "Perfect",
+    "artist": "Ed Sheeran",
+    "originalKey": "Ab",
+    "tuning": "E A D G B E",
+    "capoFret": 1,
+    "difficulty": "Easy",
+    "noCapoDifficulty": "Hard",
+    "chordSheet": {
+      "sections": [
+        {
+          "name": "Verse 1",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 10
+                }
+              ],
+              "lyric": "I found a love"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 4
+                }
+              ],
+              "lyric": "for me"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 18
+                }
+              ],
+              "lyric": "Oh, darlin', just dive right in"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 14
+                }
+              ],
+              "lyric": "And follow my lead"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 16
+                }
+              ],
+              "lyric": "Well, I found a girl"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 6
+                }
+              ],
+              "lyric": "Beautiful and sweet"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 17
+                }
+              ],
+              "lyric": "Oh, I never knew you were the someone"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 12
+                }
+              ],
+              "lyric": "waitin' for me"
+            }
+          ]
+        },
+        {
+          "name": "Pre-Chorus 1",
+          "lines": [
+            {
+              "chords": [],
+              "lyric": "'Cause we were just kids"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 9
+                }
+              ],
+              "lyric": "when we fell in love"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 12
+                }
+              ],
+              "lyric": "Not knowin' what it was"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 11
+                }
+              ],
+              "lyric": "I will not give you up"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 6
+                },
+                {
+                  "chord": "D",
+                  "position": 10
+                }
+              ],
+              "lyric": "this time.."
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 19
+                }
+              ],
+              "lyric": "But, darlin', just kiss me slow"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 14
+                }
+              ],
+              "lyric": "Your heart is all I own"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 13
+                }
+              ],
+              "lyric": "And in your eyes"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 17
+                }
+              ],
+              "lyric": "you're holdin' mine"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 6
+                },
+                {
+                  "chord": "C",
+                  "position": 11
+                },
+                {
+                  "chord": "G",
+                  "position": 25
+                }
+              ],
+              "lyric": "Baby, I'm dancin' in the dark"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 5
+                },
+                {
+                  "chord": "Em",
+                  "position": 20
+                }
+              ],
+              "lyric": "with you between my arms"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 0
+                },
+                {
+                  "chord": "G",
+                  "position": 16
+                }
+              ],
+              "lyric": "Barefoot on the grass"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "Em",
+                  "position": 24
+                }
+              ],
+              "lyric": "while listenin' to our favourite song"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 9
+                },
+                {
+                  "chord": "G",
+                  "position": 27
+                }
+              ],
+              "lyric": "When you said you looked a mess"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 12
+                },
+                {
+                  "chord": "Em",
+                  "position": 28
+                }
+              ],
+              "lyric": "I whispered underneath my breath"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 9
+                }
+              ],
+              "lyric": "But you heard it,"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 9
+                },
+                {
+                  "chord": "D",
+                  "position": 18
+                },
+                {
+                  "chord": "G",
+                  "position": 28
+                }
+              ],
+              "lyric": "Darlin', you look perfect tonight"
+            }
+          ]
+        },
+        {
+          "name": "Interlude",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 0
+                },
+                {
+                  "chord": "D/F#",
+                  "position": 4
+                },
+                {
+                  "chord": "Em",
+                  "position": 10
+                },
+                {
+                  "chord": "D",
+                  "position": 15
+                },
+                {
+                  "chord": "C",
+                  "position": 19
+                },
+                {
+                  "chord": "D",
+                  "position": 24
+                }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 2",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 16
+                }
+              ],
+              "lyric": "Well, I found a woman"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 14
+                }
+              ],
+              "lyric": "stronger than anyone I know"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 14
+                }
+              ],
+              "lyric": "She shares my dreams, I hope that, someday"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 15
+                }
+              ],
+              "lyric": "I'll share her home"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 10
+                }
+              ],
+              "lyric": "I found a love"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 3
+                }
+              ],
+              "lyric": "To carry more than just my secrets"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 9
+                }
+              ],
+              "lyric": "To carry love, to carry children"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 7
+                }
+              ],
+              "lyric": "of our own"
+            }
+          ]
+        },
+        {
+          "name": "Pre-Chorus 2",
+          "lines": [
+            {
+              "chords": [],
+              "lyric": "We are still kids,"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 10
+                }
+              ],
+              "lyric": "but we're so in love"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 9
+                }
+              ],
+              "lyric": "Fightin' against all odds"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 9
+                }
+              ],
+              "lyric": "I know we'll be alright"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 6
+                },
+                {
+                  "chord": "D",
+                  "position": 10
+                }
+              ],
+              "lyric": "this time.."
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 14
+                }
+              ],
+              "lyric": "Darlin', just hold my hand"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 21
+                }
+              ],
+              "lyric": "Be my girl, I'll be your man"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 9
+                },
+                {
+                  "chord": "D",
+                  "position": 24
+                }
+              ],
+              "lyric": "I see my future in your eyes"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 6
+                },
+                {
+                  "chord": "C",
+                  "position": 11
+                },
+                {
+                  "chord": "G",
+                  "position": 25
+                }
+              ],
+              "lyric": "Baby, I'm dancin' in the dark"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 5
+                },
+                {
+                  "chord": "Em",
+                  "position": 20
+                }
+              ],
+              "lyric": "with you between my arms"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 0
+                },
+                {
+                  "chord": "G",
+                  "position": 16
+                }
+              ],
+              "lyric": "Barefoot on the grass"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "Em",
+                  "position": 24
+                }
+              ],
+              "lyric": "while listenin' to our favourite song"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 9
+                },
+                {
+                  "chord": "G",
+                  "position": 27
+                }
+              ],
+              "lyric": "When you said you looked a mess"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 12
+                },
+                {
+                  "chord": "Em",
+                  "position": 28
+                }
+              ],
+              "lyric": "I whispered underneath my breath"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 9
+                }
+              ],
+              "lyric": "But you heard it,"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 9
+                },
+                {
+                  "chord": "D",
+                  "position": 18
+                },
+                {
+                  "chord": "G",
+                  "position": 28
+                }
+              ],
+              "lyric": "Darlin', you look perfect tonight"
+            }
+          ]
+        },
+        {
+          "name": "Bridge",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 0
+                },
+                {
+                  "chord": "Em",
+                  "position": 5
+                },
+                {
+                  "chord": "C",
+                  "position": 10
+                },
+                {
+                  "chord": "D",
+                  "position": 15
+                }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [],
+              "lyric": "No, no, no"
+            },
+            {
+              "chords": [],
+              "lyric": "Mm, no, no"
+            }
+          ]
+        },
+        {
+          "name": "Final Chorus",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 6
+                },
+                {
+                  "chord": "C",
+                  "position": 11
+                },
+                {
+                  "chord": "G",
+                  "position": 25
+                }
+              ],
+              "lyric": "Baby, I'm dancin' in the dark"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 5
+                },
+                {
+                  "chord": "Em",
+                  "position": 20
+                }
+              ],
+              "lyric": "with you between my arms"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 6
+                },
+                {
+                  "chord": "G",
+                  "position": 22
+                }
+              ],
+              "lyric": "We're barefoot on the grass"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "Em",
+                  "position": 22
+                }
+              ],
+              "lyric": "oh, listenin' to our favourite song"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 7
+                },
+                {
+                  "chord": "G",
+                  "position": 24
+                }
+              ],
+              "lyric": "I have faith in what I see"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 11
+                }
+              ],
+              "lyric": "now I know I have met"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Em",
+                  "position": 0
+                }
+              ],
+              "lyric": "An angel"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 3
+                },
+                {
+                  "chord": "G",
+                  "position": 14
+                },
+                {
+                  "chord": "D",
+                  "position": 22
+                }
+              ],
+              "lyric": "in person and she looks perfect"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C",
+                  "position": 5
+                }
+              ],
+              "lyric": "I don't deserve this"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 1
+                },
+                {
+                  "chord": "G",
+                  "position": 17
+                }
+              ],
+              "lyric": "you look perfect tonight"
+            }
+          ]
+        },
+        {
+          "name": "Outro",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 0
+                },
+                {
+                  "chord": "D/F#",
+                  "position": 4
+                },
+                {
+                  "chord": "Em",
+                  "position": 10
+                },
+                {
+                  "chord": "D",
+                  "position": 15
+                },
+                {
+                  "chord": "C",
+                  "position": 19
+                },
+                {
+                  "chord": "D",
+                  "position": 24
+                }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 0
+                }
+              ],
+              "lyric": ""
+            }
+          ]
+        }
+      ]
+    },
+    "guitarTab": null
+  },
+  {
+    "id": "song_004",
+    "title": "Kuning",
+    "artist": "rumahsakit",
+    "originalKey": "A",
+    "tuning": "E A D G B E",
+    "capoFret": null,
+    "difficulty": "Medium",
+    "noCapoDifficulty": null,
+    "chordSheet": {
+      "sections": [
+        {
+          "name": "Intro",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 6
+                }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 6
+                },
+                {
+                  "chord": "E",
+                  "position": 9
+                }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 1",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 10
+                }
+              ],
+              "lyric": "Halusnya awan"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 6
+                },
+                {
+                  "chord": "Bm",
+                  "position": 18
+                }
+              ],
+              "lyric": "Menyatu dan menghalang"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 6
+                },
+                {
+                  "chord": "C#m",
+                  "position": 20
+                }
+              ],
+              "lyric": "Namun kau pun hanya bisu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 6
+                },
+                {
+                  "chord": "A*",
+                  "position": 28
+                }
+              ],
+              "lyric": "Tetap sinariku dengan cahaya"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 6
+                }
+              ],
+              "lyric": "Kuningmu"
+            }
+          ]
+        },
+        {
+          "name": "Interlude",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 6
+                }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 6
+                },
+                {
+                  "chord": "E",
+                  "position": 9
+                }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 2",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 10
+                }
+              ],
+              "lyric": "Tetap berputar"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 5
+                },
+                {
+                  "chord": "Bm",
+                  "position": 15
+                }
+              ],
+              "lyric": "Jauh sudah terasa"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 6
+                },
+                {
+                  "chord": "C#m",
+                  "position": 20
+                }
+              ],
+              "lyric": "Namun jarak yang kutempuh"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 7
+                },
+                {
+                  "chord": "A*",
+                  "position": 30
+                }
+              ],
+              "lyric": "Tak membuatku lebih dekat lagi"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 6
+                }
+              ],
+              "lyric": "Denganmu"
+            }
+          ]
+        },
+        {
+          "name": "Pre-Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "Dm",
+                  "position": 6
+                },
+                {
+                  "chord": "A",
+                  "position": 14
+                },
+                {
+                  "chord": "F#m",
+                  "position": 21
+                }
+              ],
+              "lyric": "Ceritakan padaku"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 10
+                },
+                {
+                  "chord": "E",
+                  "position": 22
+                }
+              ],
+              "lyric": "Indahnya keluh kesahmu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "F#m",
+                  "position": 16
+                },
+                {
+                  "chord": "Bm",
+                  "position": 27
+                }
+              ],
+              "lyric": "Sebelum angin senja membasuh"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "E",
+                  "position": 0
+                }
+              ],
+              "lyric": "Jauh"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 12
+                }
+              ],
+              "lyric": "Tetaplah di istanamu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "Dm",
+                  "position": 18
+                }
+              ],
+              "lyric": "Langit yang biru kelabu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 8
+                },
+                {
+                  "chord": "Bm",
+                  "position": 16
+                },
+                {
+                  "chord": "Dm",
+                  "position": 34
+                }
+              ],
+              "lyric": "Biarlah rinduku kusimpan bersama mimpiku"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 13
+                }
+              ],
+              "lyric": "Bila kah kau ajak ku"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "Dm",
+                  "position": 11
+                }
+              ],
+              "lyric": "Bertemu kembali selalu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 9
+                }
+              ],
+              "lyric": "Kutunggu kuningmu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "Dm",
+                  "position": 15
+                }
+              ],
+              "lyric": "Di setiap waktuku"
+            }
+          ]
+        },
+        {
+          "name": "Instrumental",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 6
+                }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 6
+                },
+                {
+                  "chord": "E",
+                  "position": 9
+                }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 3",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 2
+                },
+                {
+                  "chord": "Bm",
+                  "position": 11
+                }
+              ],
+              "lyric": "Masih kucari"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 6
+                },
+                {
+                  "chord": "Bm",
+                  "position": 16
+                }
+              ],
+              "lyric": "Tetap tak kutemui"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 6
+                },
+                {
+                  "chord": "C#m",
+                  "position": 20
+                }
+              ],
+              "lyric": "Palingkanlah wajah manis"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 6
+                },
+                {
+                  "chord": "A*",
+                  "position": 29
+                }
+              ],
+              "lyric": "Tunjukkan eloknya kehangatan"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "C#m",
+                  "position": 0
+                },
+                {
+                  "chord": "Bm",
+                  "position": 5
+                }
+              ],
+              "lyric": "Pesona"
+            }
+          ]
+        },
+        {
+          "name": "Pre-Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "D",
+                  "position": 0
+                },
+                {
+                  "chord": "Dm",
+                  "position": 6
+                },
+                {
+                  "chord": "A",
+                  "position": 14
+                },
+                {
+                  "chord": "F#m",
+                  "position": 21
+                }
+              ],
+              "lyric": "Ceritakan padaku"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "G",
+                  "position": 10
+                },
+                {
+                  "chord": "E",
+                  "position": 22
+                }
+              ],
+              "lyric": "Indahnya keluh kesahmu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "F#m",
+                  "position": 16
+                },
+                {
+                  "chord": "Bm",
+                  "position": 27
+                }
+              ],
+              "lyric": "Sebelum angin senja membasuh"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "E",
+                  "position": 0
+                }
+              ],
+              "lyric": "Jauh"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 12
+                }
+              ],
+              "lyric": "Tetaplah di istanamu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "Dm",
+                  "position": 18
+                }
+              ],
+              "lyric": "Langit yang biru kelabu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 8
+                },
+                {
+                  "chord": "Bm",
+                  "position": 16
+                },
+                {
+                  "chord": "Dm",
+                  "position": 34
+                }
+              ],
+              "lyric": "Biarlah rinduku kusimpan bersama mimpiku"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 13
+                }
+              ],
+              "lyric": "Bila kah kau ajak ku"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "Dm",
+                  "position": 11
+                }
+              ],
+              "lyric": "Bertemu kembali selalu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "A",
+                  "position": 0
+                },
+                {
+                  "chord": "C#m",
+                  "position": 9
+                }
+              ],
+              "lyric": "Kutunggu kuningmu"
+            },
+            {
+              "chords": [
+                {
+                  "chord": "Bm",
+                  "position": 0
+                },
+                {
+                  "chord": "E",
+                  "position": 10
+                }
+              ],
+              "lyric": "Di setiap waktuku"
+            }
+          ]
+        }
+      ]
+    },
+    "guitarTab": null
+  },
+  {
+    "id": "song_005",
+    "title": "Wonderwall",
+    "artist": "Oasis",
+    "originalKey": "F#m",
+    "tuning": "E A D G B E",
+    "capoFret": 2,
+    "difficulty": "Easy",
+    "noCapoDifficulty": "Medium",
+    "chordSheet": {
+      "sections": [
+        {
+          "name": "Intro",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 5 },
+                { "chord": "D", "position": 9 },
+                { "chord": "A", "position": 13 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 5 },
+                { "chord": "D", "position": 9 },
+                { "chord": "A", "position": 13 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 5 },
+                { "chord": "D", "position": 9 },
+                { "chord": "A", "position": 13 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 5 },
+                { "chord": "D", "position": 9 },
+                { "chord": "A", "position": 13 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 9 }
+              ],
+              "lyric": "Today is gonna be the day"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 13 },
+                { "chord": "A", "position": 33 }
+              ],
+              "lyric": "That they're gonna throw it back to you"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 12 }
+              ],
+              "lyric": "By now you should've somehow"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 4 },
+                { "chord": "A", "position": 20 }
+              ],
+              "lyric": "Realised what you gotta do"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 21 }
+              ],
+              "lyric": "I don't believe that anybody"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 1 },
+                { "chord": "A", "position": 13 },
+                { "chord": "C", "position": 31 },
+                { "chord": "D", "position": 33 },
+                { "chord": "A", "position": 36 },
+                { "chord": "A", "position": 43 }
+              ],
+              "lyric": "Feels the way I do about you now"
+            }
+          ]
+        },
+        {
+          "name": "Verse 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 14 }
+              ],
+              "lyric": "Backbeat, the word is on the street"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 10 },
+                { "chord": "A", "position": 28 }
+              ],
+              "lyric": "That the fire in your heart is out"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 16 }
+              ],
+              "lyric": "I'm sure you've heard it all before"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 10 },
+                { "chord": "A", "position": 23 }
+              ],
+              "lyric": "But you never really had a doubt"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 21 },
+                { "chord": "D", "position": 29 }
+              ],
+              "lyric": "I don't believe that anybody feels"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 11 },
+                { "chord": "Em", "position": 27 },
+                { "chord": "G", "position": 31 },
+                { "chord": "D", "position": 34 },
+                { "chord": "A", "position": 37 }
+              ],
+              "lyric": "The way I do about you now"
+            }
+          ]
+        },
+        {
+          "name": "Pre-Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "C", "position": 5 },
+                { "chord": "D", "position": 22 },
+                { "chord": "Em", "position": 35 }
+              ],
+              "lyric": "And all the roads we have to walk are winding"
+            },
+            {
+              "chords": [
+                { "chord": "C", "position": 5 },
+                { "chord": "D", "position": 22 },
+                { "chord": "Em", "position": 39 }
+              ],
+              "lyric": "And all the lights that lead us there are blinding"
+            },
+            {
+              "chords": [
+                { "chord": "C", "position": 1 },
+                { "chord": "D", "position": 16 }
+              ],
+              "lyric": "There are many things that I would"
+            },
+            {
+              "chords": [
+                { "chord": "G", "position": 0 },
+                { "chord": "D", "position": 8 },
+                { "chord": "Em", "position": 15 }
+              ],
+              "lyric": "Like to say to you"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 7 },
+                { "chord": "A", "position": 14 }
+              ],
+              "lyric": "But I don't know how"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "C", "position": 11 },
+                { "chord": "Em", "position": 16 },
+                { "chord": "G", "position": 20 }
+              ],
+              "lyric": "Because maybe"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 10 },
+                { "chord": "C", "position": 35 },
+                { "chord": "Em", "position": 45 },
+                { "chord": "G", "position": 49 }
+              ],
+              "lyric": "You're gonna be the one that saves me"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 6 },
+                { "chord": "C", "position": 11 },
+                { "chord": "Em", "position": 15 },
+                { "chord": "G", "position": 19 }
+              ],
+              "lyric": "And after all"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 13 },
+                { "chord": "C", "position": 18 },
+                { "chord": "Em", "position": 22 },
+                { "chord": "G", "position": 26 },
+                { "chord": "Em", "position": 29 }
+              ],
+              "lyric": "You're my wonderwall"
+            }
+          ]
+        },
+        {
+          "name": "Verse 3",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 12 }
+              ],
+              "lyric": "Today was gonna be the day"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 16 },
+                { "chord": "A", "position": 37 }
+              ],
+              "lyric": "But they'll never throw it back to you"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 13 }
+              ],
+              "lyric": "By now you should've somehow"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 5 },
+                { "chord": "A", "position": 29 }
+              ],
+              "lyric": "Realised what you're not to do"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 },
+                { "chord": "G", "position": 25 }
+              ],
+              "lyric": "I don't believe that anybody"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "A", "position": 16 }
+              ],
+              "lyric": "Feels the way I do"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 13 },
+                { "chord": "G", "position": 17 },
+                { "chord": "D", "position": 20 },
+                { "chord": "A", "position": 23 }
+              ],
+              "lyric": "About you now"
+            }
+          ]
+        },
+        {
+          "name": "Pre-Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "C", "position": 6 },
+                { "chord": "D", "position": 29 },
+                { "chord": "Em", "position": 48 }
+              ],
+              "lyric": "And all the roads that lead you there were winding"
+            },
+            {
+              "chords": [
+                { "chord": "C", "position": 6 },
+                { "chord": "D", "position": 31 },
+                { "chord": "Em", "position": 47 }
+              ],
+              "lyric": "And all the lights that light the way are blinding"
+            },
+            {
+              "chords": [
+                { "chord": "C", "position": 1 },
+                { "chord": "D", "position": 19 },
+                { "chord": "G", "position": 39 },
+                { "chord": "D", "position": 46 },
+                { "chord": "Em", "position": 53 }
+              ],
+              "lyric": "There are many things that I would like to say to you"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 8 },
+                { "chord": "A", "position": 15 }
+              ],
+              "lyric": "But I don't know how"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "C", "position": 8 },
+                { "chord": "Em", "position": 13 },
+                { "chord": "G", "position": 17 }
+              ],
+              "lyric": "I said maybe"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 8 },
+                { "chord": "C", "position": 29 },
+                { "chord": "Em", "position": 38 },
+                { "chord": "G", "position": 42 }
+              ],
+              "lyric": "You're gonna be the one that saves me"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 5 },
+                { "chord": "C", "position": 10 },
+                { "chord": "Em", "position": 13 },
+                { "chord": "G", "position": 17 }
+              ],
+              "lyric": "And after all"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 11 },
+                { "chord": "C", "position": 16 },
+                { "chord": "Em", "position": 20 },
+                { "chord": "G", "position": 24 },
+                { "chord": "Em", "position": 27 }
+              ],
+              "lyric": "You're my wonderwall"
+            },
+            {
+              "chords": [
+                { "chord": "C", "position": 8 },
+                { "chord": "Em", "position": 22 },
+                { "chord": "G", "position": 27 }
+              ],
+              "lyric": "I said maybe (I said maybe)"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 8 },
+                { "chord": "C", "position": 29 },
+                { "chord": "Em", "position": 38 },
+                { "chord": "G", "position": 42 }
+              ],
+              "lyric": "You're gonna be the one that saves me"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 5 },
+                { "chord": "C", "position": 10 },
+                { "chord": "Em", "position": 13 },
+                { "chord": "G", "position": 17 }
+              ],
+              "lyric": "And after all"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 11 },
+                { "chord": "C", "position": 16 },
+                { "chord": "Em", "position": 20 },
+                { "chord": "G", "position": 24 },
+                { "chord": "Em", "position": 27 }
+              ],
+              "lyric": "You're my wonderwall"
+            },
+            {
+              "chords": [
+                { "chord": "C", "position": 8 },
+                { "chord": "Em", "position": 22 },
+                { "chord": "G", "position": 27 }
+              ],
+              "lyric": "I said maybe (I said maybe)"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 8 },
+                { "chord": "C", "position": 29 },
+                { "chord": "Em", "position": 44 },
+                { "chord": "G", "position": 52 }
+              ],
+              "lyric": "You're gonna be the one that saves me (that saves me)"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 8 },
+                { "chord": "C", "position": 29 },
+                { "chord": "Em", "position": 44 },
+                { "chord": "G", "position": 52 }
+              ],
+              "lyric": "You're gonna be the one that saves me (that saves me)"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 8 },
+                { "chord": "C", "position": 29 },
+                { "chord": "Em", "position": 44 },
+                { "chord": "G", "position": 52 },
+                { "chord": "Em", "position": 55 }
+              ],
+              "lyric": "You're gonna be the one that saves me (that saves me)"
+            }
+          ]
+        }
+      ]
+    },
+    "guitarTab": null
+  },
+  {
+    "id": "song_006",
+    "title": "Bimbang",
+    "artist": "Melly Goeslaw",
+    "originalKey": "E",
+    "tuning": "E A D G B E",
+    "capoFret": null,
+    "difficulty": "Hard",
+    "noCapoDifficulty": null,
+    "chordSheet": {
+      "sections": [
+        {
+          "name": "Intro",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "B6", "position": 0 },
+                { "chord": "C#/5+", "position": 4 },
+                { "chord": "F#m", "position": 11 },
+                { "chord": "B6", "position": 16 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "G#/5+", "position": 0 },
+                { "chord": "D#/5+", "position": 7 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "A", "position": 8 },
+                { "chord": "E", "position": 17 },
+                { "chord": "F#m", "position": 22 },
+                { "chord": "E", "position": 26 }
+              ],
+              "lyric": "pertama kali aku tergugah"
+            },
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "A", "position": 8 },
+                { "chord": "D#m", "position": 19 },
+                { "chord": "G#", "position": 27 }
+              ],
+              "lyric": "dalam setiap kata yang kau.. ucap"
+            },
+            {
+              "chords": [
+                { "chord": "C#m", "position": 0 },
+                { "chord": "G#", "position": 16 }
+              ],
+              "lyric": "bila malam tlah datang"
+            },
+            {
+              "chords": [
+                { "chord": "C#m", "position": 0 },
+                { "chord": "F#", "position": 17 },
+                { "chord": "F#m", "position": 23 }
+              ],
+              "lyric": "terkadang ingin ku tulis semua.."
+            },
+            {
+              "chords": [
+                { "chord": "B", "position": 2 }
+              ],
+              "lyric": "perasaan.."
+            }
+          ]
+        },
+        {
+          "name": "Verse 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "A", "position": 9 },
+                { "chord": "B", "position": 15 },
+                { "chord": "E", "position": 18 },
+                { "chord": "F#m", "position": 22 },
+                { "chord": "E", "position": 26 }
+              ],
+              "lyric": "kata orang rindu itu indah"
+            },
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "A", "position": 8 },
+                { "chord": "B", "position": 12 },
+                { "chord": "D#m", "position": 17 },
+                { "chord": "G#", "position": 22 }
+              ],
+              "lyric": "namun bagiku ini menyik..sa"
+            },
+            {
+              "chords": [
+                { "chord": "C#m", "position": 0 },
+                { "chord": "G#", "position": 14 }
+              ],
+              "lyric": "sejenak ku fikirkan"
+            },
+            {
+              "chords": [
+                { "chord": "C#m", "position": 0 },
+                { "chord": "F#", "position": 15 },
+                { "chord": "F#m", "position": 20 }
+              ],
+              "lyric": "untuk ku benci saja dirimu.."
+            },
+            {
+              "chords": [
+                { "chord": "B", "position": 2 },
+                { "chord": "E", "position": 16 },
+                { "chord": "A", "position": 19 },
+                { "chord": "E", "position": 21 },
+                { "chord": "F#m", "position": 23 },
+                { "chord": "G#m", "position": 27 }
+              ],
+              "lyric": "namun sulit ku membenci.."
+            }
+          ]
+        },
+        {
+          "name": "Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "A", "position": 3 },
+                { "chord": "B", "position": 9 },
+                { "chord": "G#m", "position": 16 },
+                { "chord": "C#m", "position": 20 }
+              ],
+              "lyric": "pejamkan mata bila.."
+            },
+            {
+              "chords": [
+                { "chord": "F#m", "position": 4 },
+                { "chord": "B", "position": 10 },
+                { "chord": "E", "position": 17 },
+                { "chord": "F#m", "position": 21 },
+                { "chord": "G#m", "position": 25 }
+              ],
+              "lyric": "kuingin.. bernafas lega"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 3 },
+                { "chord": "B", "position": 10 },
+                { "chord": "G#", "position": 14 },
+                { "chord": "C#", "position": 22 }
+              ],
+              "lyric": "dalam anganku.. aku.. berada"
+            },
+            {
+              "chords": [
+                { "chord": "F#", "position": 3 }
+              ],
+              "lyric": "di satu persimpangan.."
+            },
+            {
+              "chords": [
+                { "chord": "F#m", "position": 3 },
+                { "chord": "B", "position": 12 },
+                { "chord": "E", "position": 18 }
+              ],
+              "lyric": "jalan yang.. sulit kupilih.."
+            }
+          ]
+        },
+        {
+          "name": "Interlude",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "F#", "position": 2 },
+                { "chord": "Am", "position": 5 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "F#", "position": 2 },
+                { "chord": "B", "position": 5 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "A", "position": 2 },
+                { "chord": "E", "position": 4 },
+                { "chord": "F#m", "position": 6 },
+                { "chord": "E", "position": 10 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 3",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "A", "position": 9 },
+                { "chord": "B", "position": 14 },
+                { "chord": "E", "position": 18 },
+                { "chord": "F#m", "position": 21 },
+                { "chord": "E", "position": 25 }
+              ],
+              "lyric": "ku peluk semua indah hidupku"
+            },
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "A", "position": 12 },
+                { "chord": "B", "position": 15 },
+                { "chord": "D#m", "position": 21 },
+                { "chord": "G#", "position": 26 }
+              ],
+              "lyric": "hikmah yang ku rasa sangat tu.. lus"
+            },
+            {
+              "chords": [
+                { "chord": "C#m", "position": 0 },
+                { "chord": "G#", "position": 13 }
+              ],
+              "lyric": "ada dan tiada cinta"
+            },
+            {
+              "chords": [
+                { "chord": "C#m", "position": 0 },
+                { "chord": "F#", "position": 13 }
+              ],
+              "lyric": "bagiku tak mengapa"
+            },
+            {
+              "chords": [
+                { "chord": "F#m", "position": 2 },
+                { "chord": "B", "position": 14 }
+              ],
+              "lyric": "namun ada.. yang hilang"
+            },
+            {
+              "chords": [
+                { "chord": "E", "position": 8 },
+                { "chord": "A", "position": 11 },
+                { "chord": "E", "position": 13 },
+                { "chord": "F#m", "position": 15 },
+                { "chord": "G#m", "position": 19 }
+              ],
+              "lyric": "separuh diriku.."
+            }
+          ]
+        },
+        {
+          "name": "Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "A", "position": 3 },
+                { "chord": "B", "position": 9 },
+                { "chord": "G#m", "position": 16 },
+                { "chord": "C#m", "position": 20 }
+              ],
+              "lyric": "pejamkan mata bila.."
+            },
+            {
+              "chords": [
+                { "chord": "F#m", "position": 4 },
+                { "chord": "B", "position": 10 },
+                { "chord": "E", "position": 17 },
+                { "chord": "F#m", "position": 21 },
+                { "chord": "G#m", "position": 25 }
+              ],
+              "lyric": "kuingin.. bernafas lega"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 3 },
+                { "chord": "B", "position": 10 },
+                { "chord": "G#", "position": 14 },
+                { "chord": "C#", "position": 22 }
+              ],
+              "lyric": "dalam anganku.. aku.. berada"
+            },
+            {
+              "chords": [
+                { "chord": "F#", "position": 3 }
+              ],
+              "lyric": "di satu persimpangan.."
+            },
+            {
+              "chords": [
+                { "chord": "F#m", "position": 3 },
+                { "chord": "B", "position": 12 },
+                { "chord": "E", "position": 18 }
+              ],
+              "lyric": "jalan yang.. sulit kupilih.."
+            }
+          ]
+        },
+        {
+          "name": "Outro",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "E", "position": 0 },
+                { "chord": "E", "position": 2 },
+                { "chord": "E", "position": 4 },
+                { "chord": "E", "position": 6 }
+              ],
+              "lyric": ""
+            }
+          ]
+        }
+      ]
+    },
+    "guitarTab": "      B6     C#/5+               F#m       B6\n    E E  E   E     E  E  Q     E E   E  E  E  E  Q\nE||-----4--4--5-----5--4--4----|-----2---2--4--4--2--2----|\nB||----------------------------|--------------------------|\nG||-----4--4--6-----6--4--4----|-----2---2--4--4--2--2----|\nD||----------------------------|--------------------------|\nA||----------------------------|--------------------------|\nE||--0-------------------------|--0-----------------------|\n\n    G#/5+\n  E E    E E E E Q\nE||-----0-----0-2-2-0-0----|\nB||------------------------|\nG||----1-----1-2-2-1-1-----|\nD||------------------------|\nA||------------------------|\nE||--0---------------------|\n\n    D#/5+\n  E E    E E E E E E\nE||-------------0-0-----------|\nB||----4-----4-------4--------|\nG||----4-----4---------4-2~---|\nD||---------------------------|\nA||---------------------------|\nE||--0------------------------|"
+  },
+  {
+    "id": "song_007",
+    "title": "Benci Untuk Mencinta",
+    "artist": "Naif",
+    "originalKey": "D",
+    "tuning": "E A D G B E",
+    "capoFret": null,
+    "difficulty": "Medium",
+    "noCapoDifficulty": null,
+    "chordSheet": {
+      "sections": [
+        {
+          "name": "Intro",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dmaj7", "position": 2 },
+                { "chord": "D7", "position": 8 },
+                { "chord": "G", "position": 11 },
+                { "chord": "Gm", "position": 13 },
+                { "chord": "F#m", "position": 16 },
+                { "chord": "A", "position": 20 },
+                { "chord": "A7", "position": 22 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dmaj7", "position": 20 }
+              ],
+              "lyric": "oh.. betapa ku saat ini"
+            },
+            {
+              "chords": [
+                { "chord": "D7", "position": 0 },
+                { "chord": "G", "position": 20 }
+              ],
+              "lyric": "ku benci untuk mencinta"
+            },
+            {
+              "chords": [
+                { "chord": "Gm", "position": 0 },
+                { "chord": "F#m", "position": 7 },
+                { "chord": "A", "position": 12 }
+              ],
+              "lyric": "mencintaimu.."
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dmaj7", "position": 20 }
+              ],
+              "lyric": "oh.. betapa ku saat ini"
+            },
+            {
+              "chords": [
+                { "chord": "D7", "position": 0 },
+                { "chord": "G", "position": 20 }
+              ],
+              "lyric": "ku cinta untuk membenci"
+            },
+            {
+              "chords": [
+                { "chord": "Gm", "position": 0 },
+                { "chord": "F#m", "position": 7 },
+                { "chord": "A", "position": 12 },
+                { "chord": "A7", "position": 15 }
+              ],
+              "lyric": "membencimu.."
+            }
+          ]
+        },
+        {
+          "name": "Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "F#", "position": 22 }
+              ],
+              "lyric": "aku tak tau apa yang terjadi"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 0 },
+                { "chord": "D7", "position": 15 }
+              ],
+              "lyric": "antara aku dan kau"
+            },
+            {
+              "chords": [
+                { "chord": "G", "position": 0 }
+              ],
+              "lyric": "yang ku tau pasti"
+            },
+            {
+              "chords": [
+                { "chord": "Gm", "position": 0 },
+                { "chord": "D", "position": 23 },
+                { "chord": "A", "position": 29 }
+              ],
+              "lyric": "ku benci untuk mencintaimu.."
+            }
+          ]
+        },
+        {
+          "name": "Interlude",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "A/C#", "position": 2 },
+                { "chord": "C", "position": 7 },
+                { "chord": "Bm", "position": 9 },
+                { "chord": "Em", "position": 12 },
+                { "chord": "B", "position": 15 },
+                { "chord": "D", "position": 17 },
+                { "chord": "A/C#", "position": 19 },
+                { "chord": "F#m", "position": 24 },
+                { "chord": "Bm", "position": 28 },
+                { "chord": "C", "position": 31 },
+                { "chord": "G", "position": 33 },
+                { "chord": "A", "position": 35 },
+                { "chord": "A7", "position": 37 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "F#", "position": 22 }
+              ],
+              "lyric": "aku tak tau apa yang terjadi"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 0 },
+                { "chord": "D7", "position": 15 }
+              ],
+              "lyric": "antara aku dan kau"
+            },
+            {
+              "chords": [
+                { "chord": "G", "position": 0 }
+              ],
+              "lyric": "yang ku tau pasti"
+            },
+            {
+              "chords": [
+                { "chord": "Gm", "position": 0 },
+                { "chord": "D", "position": 23 },
+                { "chord": "A", "position": 29 }
+              ],
+              "lyric": "ku benci untuk mencintaimu.."
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "F#", "position": 22 }
+              ],
+              "lyric": "aku tak tau apa yang terjadi"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 0 },
+                { "chord": "D7", "position": 15 }
+              ],
+              "lyric": "antara aku dan kau"
+            },
+            {
+              "chords": [
+                { "chord": "G", "position": 0 }
+              ],
+              "lyric": "yang ku tau pasti"
+            },
+            {
+              "chords": [
+                { "chord": "Gm", "position": 0 },
+                { "chord": "D", "position": 23 },
+                { "chord": "A", "position": 29 },
+                { "chord": "Bm", "position": 32 }
+              ],
+              "lyric": "ku benci untuk mencintaimu.."
+            }
+          ]
+        },
+        {
+          "name": "Bridge",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "G", "position": 6 }
+              ],
+              "lyric": "yang ku tau pasti"
+            },
+            {
+              "chords": [
+                { "chord": "Gm", "position": 0 },
+                { "chord": "D", "position": 25 }
+              ],
+              "lyric": "ku benci untuk mencintaimu"
+            }
+          ]
+        },
+        {
+          "name": "Outro",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "C#", "position": 2 },
+                { "chord": "Bm", "position": 5 },
+                { "chord": "A", "position": 8 },
+                { "chord": "G", "position": 10 },
+                { "chord": "Gm", "position": 12 },
+                { "chord": "A", "position": 15 },
+                { "chord": "D", "position": 17 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "F#", "position": 2 },
+                { "chord": "Bm", "position": 5 },
+                { "chord": "D7", "position": 8 },
+                { "chord": "G", "position": 11 },
+                { "chord": "Gm", "position": 13 },
+                { "chord": "D", "position": 16 },
+                { "chord": "A", "position": 18 },
+                { "chord": "D", "position": 20 }
+              ],
+              "lyric": ""
+            }
+          ]
+        }
+      ]
+    },
+    "guitarTab": null
+  },
+  {
+    "id": "song_008",
+    "title": "Cinta Kau dan Dia",
+    "artist": "The Rock",
+    "originalKey": "D",
+    "tuning": "E A D G B E",
+    "capoFret": null,
+    "difficulty": "Medium",
+    "noCapoDifficulty": null,
+    "chordSheet": {
+      "sections": [
+        {
+          "name": "Intro",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Gm", "position": 2 },
+                { "chord": "D", "position": 5 },
+                { "chord": "Gm", "position": 7 },
+                { "chord": "C", "position": 10 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Gm", "position": 2 },
+                { "chord": "D", "position": 5 },
+                { "chord": "Gm", "position": 7 },
+                { "chord": "Bb", "position": 10 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 2 }
+              ],
+              "lyric": "hancur hatiku"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 2 }
+              ],
+              "lyric": "mengenang dikau"
+            },
+            {
+              "chords": [
+                { "chord": "Am", "position": 2 }
+              ],
+              "lyric": "Menjadi keping-keping"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 1 }
+              ],
+              "lyric": "setelah kau pergi"
+            },
+            {
+              "chords": [
+                { "chord": "Gm", "position": 3 }
+              ],
+              "lyric": "tinggalkan kasih sayang,"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 4 },
+                { "chord": "F#", "position": 13 }
+              ],
+              "lyric": "yang pernah singgah"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 1 },
+                { "chord": "E", "position": 8 }
+              ],
+              "lyric": "antara kita...."
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 4 },
+                { "chord": "A", "position": 15 }
+              ],
+              "lyric": "masihkah ada, sayang itu...."
+            }
+          ]
+        },
+        {
+          "name": "Verse 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 2 }
+              ],
+              "lyric": "memang salahku"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 9 }
+              ],
+              "lyric": "yang tak pernah bisa"
+            },
+            {
+              "chords": [
+                { "chord": "Am", "position": 1 }
+              ],
+              "lyric": "meninggalkan dirinya"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 3 }
+              ],
+              "lyric": "tuk bersama kamu"
+            },
+            {
+              "chords": [
+                { "chord": "Gm", "position": 1 }
+              ],
+              "lyric": "walau tuk trus bersama"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 3 },
+                { "chord": "F#", "position": 7 }
+              ],
+              "lyric": "kan ada hati"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 4 },
+                { "chord": "E", "position": 11 }
+              ],
+              "lyric": "yang kan terluka"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 3 },
+                { "chord": "A", "position": 16 }
+              ],
+              "lyric": "dan ku tahu, kau tak mau"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 11 },
+                { "chord": "F#", "position": 16 }
+              ],
+              "lyric": "sekali lagi maafkanlah,"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 3 },
+                { "chord": "Am", "position": 7 },
+                { "chord": "G", "position": 11 },
+                { "chord": "F#m", "position": 19 },
+                { "chord": "Em", "position": 27 },
+                { "chord": "A", "position": 31 }
+              ],
+              "lyric": "karna aku uu uu cinta kau dan dia...."
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 2 },
+                { "chord": "F#", "position": 6 },
+                { "chord": "Bm", "position": 12 },
+                { "chord": "Am", "position": 17 },
+                { "chord": "G", "position": 22 }
+              ],
+              "lyric": "maafkanlah, ku tak bisa aa aa"
+            },
+            {
+              "chords": [
+                { "chord": "F#m", "position": 8 },
+                { "chord": "Em", "position": 12 },
+                { "chord": "A", "position": 16 }
+              ],
+              "lyric": "tinggalkan dirinya...."
+            }
+          ]
+        },
+        {
+          "name": "Interlude",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 3",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 3 }
+              ],
+              "lyric": "mungkin tak mungkin"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 4 }
+              ],
+              "lyric": "tuk terus bersama"
+            },
+            {
+              "chords": [
+                { "chord": "Am", "position": 1 }
+              ],
+              "lyric": "jalani semua cinta"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 4 }
+              ],
+              "lyric": "yang tlah dijalani"
+            },
+            {
+              "chords": [
+                { "chord": "Gm", "position": 1 }
+              ],
+              "lyric": "tapi bila itu yang"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 3 },
+                { "chord": "F#", "position": 9 },
+                { "chord": "Bm", "position": 17 },
+                { "chord": "E", "position": 25 }
+              ],
+              "lyric": "kau pikir yang ter-baik untukmu"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 1 },
+                { "chord": "A", "position": 15 }
+              ],
+              "lyric": "bahagiaku, untuk dirimu...."
+            }
+          ]
+        },
+        {
+          "name": "Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 11 },
+                { "chord": "F#", "position": 16 }
+              ],
+              "lyric": "sekali lagi maafkanlah,"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 3 },
+                { "chord": "Am", "position": 7 },
+                { "chord": "G", "position": 11 },
+                { "chord": "F#m", "position": 19 },
+                { "chord": "Em", "position": 27 },
+                { "chord": "A", "position": 31 }
+              ],
+              "lyric": "karna aku uu uu cinta kau dan dia...."
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 2 },
+                { "chord": "F#", "position": 6 },
+                { "chord": "Bm", "position": 12 },
+                { "chord": "Am", "position": 17 },
+                { "chord": "G", "position": 22 }
+              ],
+              "lyric": "maafkanlah, ku tak bisa aa aa"
+            },
+            {
+              "chords": [
+                { "chord": "F#m", "position": 8 },
+                { "chord": "Em", "position": 12 },
+                { "chord": "A", "position": 16 }
+              ],
+              "lyric": "tinggalkan dirinya...."
+            }
+          ]
+        },
+        {
+          "name": "Outro",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Gm", "position": 6 },
+                { "chord": "D", "position": 24 },
+                { "chord": "Am", "position": 28 }
+              ],
+              "lyric": "simpan sisa-sisa, cerita cinta berdua"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Gm", "position": 7 },
+                { "chord": "D", "position": 25 },
+                { "chord": "Am", "position": 29 }
+              ],
+              "lyric": "walau tak tersisa, cerita cinta berdua"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Gm", "position": 13 }
+              ],
+              "lyric": "still I have, in my eyes"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Gm", "position": 10 }
+              ],
+              "lyric": "still I have forever......"
+            }
+          ]
+        }
+      ]
+    },
+    "guitarTab": null
+  },
+  {
+    "id": "song_009",
+    "title": "I'm Not Okay (I Promise)",
+    "artist": "My Chemical Romance",
+    "originalKey": "D",
+    "tuning": "E A D G B E",
+    "capoFret": null,
+    "difficulty": "Medium",
+    "noCapoDifficulty": null,
+    "chordSheet": {
+      "sections": [
+        {
+          "name": "Verse 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 5 }
+              ],
+              "lyric": "Well if you wanted honesty, that's all you had to say."
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 5 }
+              ],
+              "lyric": "I never want to let you down or have you go, it's better off this way."
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 }
+              ],
+              "lyric": "For all the dirty looks, the photographs your boyfriend took,"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 5 }
+              ],
+              "lyric": "Remember when you broke your foot from jumping out the second floor?"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 4 }
+              ],
+              "lyric": "I'm not okay."
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 10 }
+              ],
+              "lyric": "I'm not okay."
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 10 }
+              ],
+              "lyric": "I'm not okay."
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 14 }
+              ],
+              "lyric": "You wear me out."
+            }
+          ]
+        },
+        {
+          "name": "Verse 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 7 }
+              ],
+              "lyric": "What will it take to show you that it's not the life it seems? (I'm not okay)"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 4 }
+              ],
+              "lyric": "I told you time and time again you sing the words but don't know what they mean (I'm not okay)"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 0 }
+              ],
+              "lyric": "So be a joke and look, another line without a hook"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 2 }
+              ],
+              "lyric": "I held you close as we both shook for the last time take a good hard look!"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 4 }
+              ],
+              "lyric": "I'm not okay."
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 10 }
+              ],
+              "lyric": "I'm not okay."
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 10 }
+              ],
+              "lyric": "I'm not okay."
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 14 }
+              ],
+              "lyric": "You wear me out."
+            }
+          ]
+        },
+        {
+          "name": "Bridge",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "A", "position": 0 }
+              ],
+              "lyric": "Forget about the dirty looks"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 5 }
+              ],
+              "lyric": "The photographs your boyfriend took?"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 4 }
+              ],
+              "lyric": "You said you read me like a book, but the pages are all torn and frayed"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 3",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 5 }
+              ],
+              "lyric": "I'm okay."
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 7 }
+              ],
+              "lyric": "I'm okay."
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 7 }
+              ],
+              "lyric": "I'm okay, now, I'm okay, now"
+            },
+            {
+              "chords": [],
+              "lyric": "But you really need to listen to me"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 0 }
+              ],
+              "lyric": "Because I'm telling you the truth"
+            },
+            {
+              "chords": [],
+              "lyric": "I mean this, I'm okay! (Trust Me)"
+            }
+          ]
+        },
+        {
+          "name": "Final Chorus",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 5 }
+              ],
+              "lyric": "I'm not okay"
+            },
+            {
+              "chords": [
+                { "chord": "Bm", "position": 11 }
+              ],
+              "lyric": "I'm not okay"
+            },
+            {
+              "chords": [],
+              "lyric": "Well, I'm not okay"
+            },
+            {
+              "chords": [],
+              "lyric": "I'm not o-fucking-kay"
+            },
+            {
+              "chords": [
+                { "chord": "Em", "position": 11 }
+              ],
+              "lyric": "I'm not okay"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 11 },
+                { "chord": "D", "position": 17 }
+              ],
+              "lyric": "I'm not okay"
+            }
+          ]
+        }
+      ]
+    },
+    "guitarTab": null
+  },
+  {
+    "id": "song_010",
+    "title": "Last Night on Earth",
+    "artist": "Green Day",
+    "originalKey": "A",
+    "tuning": "E A D G B E",
+    "capoFret": null,
+    "difficulty": "Hard",
+    "noCapoDifficulty": null,
+    "chordSheet": {
+      "sections": [
+        {
+          "name": "Intro",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "Aaug", "position": 2 },
+                { "chord": "A6", "position": 7 },
+                { "chord": "A7", "position": 10 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 2 },
+                { "chord": "A", "position": 5 },
+                { "chord": "A", "position": 7 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "Aaug", "position": 14 },
+                { "chord": "A6", "position": 30 }
+              ],
+              "lyric": "I text a postcard, sent to you"
+            },
+            {
+              "chords": [
+                { "chord": "A7", "position": 12 }
+              ],
+              "lyric": "Did it go through?"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 10 },
+                { "chord": "A", "position": 27 }
+              ],
+              "lyric": "Sending all my love to you"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "Aaug", "position": 16 },
+                { "chord": "A6", "position": 32 },
+                { "chord": "A7", "position": 43 }
+              ],
+              "lyric": "You are the moonlight of my life every night"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 9 },
+                { "chord": "A", "position": 26 }
+              ],
+              "lyric": "Giving all my love to you"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 1",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 14 },
+                { "chord": "A", "position": 32 }
+              ],
+              "lyric": "My beating heart belongs to you"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 16 },
+                { "chord": "A", "position": 36 }
+              ],
+              "lyric": "I walked for miles 'til I found you"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 15 }
+              ],
+              "lyric": "I'm here to honor you"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "A/G", "position": 6 },
+                { "chord": "A/F#", "position": 12 },
+                { "chord": "A/E", "position": 19 },
+                { "chord": "D", "position": 33 }
+              ],
+              "lyric": "If I lose everything in the fire"
+            },
+            {
+              "chords": [
+                { "chord": "Dm", "position": 13 },
+                { "chord": "A", "position": 30 }
+              ],
+              "lyric": "I'm sending all my love to you"
+            }
+          ]
+        },
+        {
+          "name": "Interlude",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "Aaug", "position": 3 },
+                { "chord": "A6", "position": 8 },
+                { "chord": "A7", "position": 11 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 2 },
+                { "chord": "A", "position": 5 },
+                { "chord": "A", "position": 7 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Verse 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "Aaug", "position": 15 },
+                { "chord": "A6", "position": 33 }
+              ],
+              "lyric": "With every breath that I am worth"
+            },
+            {
+              "chords": [
+                { "chord": "A7", "position": 9 }
+              ],
+              "lyric": "Here on Earth"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 15 },
+                { "chord": "A", "position": 32 }
+              ],
+              "lyric": "I'm sending all my love to you"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "Aaug", "position": 14 },
+                { "chord": "A6", "position": 30 }
+              ],
+              "lyric": "So if you dare to second guess"
+            },
+            {
+              "chords": [
+                { "chord": "A7", "position": 10 }
+              ],
+              "lyric": "You can rest"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 16 },
+                { "chord": "A", "position": 36 }
+              ],
+              "lyric": "Assured that all my love's for you"
+            }
+          ]
+        },
+        {
+          "name": "Chorus 2",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 14 },
+                { "chord": "A", "position": 32 }
+              ],
+              "lyric": "My beating heart belongs to you"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 16 },
+                { "chord": "A", "position": 36 }
+              ],
+              "lyric": "I walked for miles 'til I found you"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 15 }
+              ],
+              "lyric": "I'm here to honor you"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "A/G", "position": 6 },
+                { "chord": "A/F#", "position": 12 },
+                { "chord": "A/E", "position": 19 },
+                { "chord": "D", "position": 33 }
+              ],
+              "lyric": "If I lose everything in the fire"
+            },
+            {
+              "chords": [
+                { "chord": "Dm", "position": 13 },
+                { "chord": "A", "position": 30 }
+              ],
+              "lyric": "I'm sending all my love to you"
+            }
+          ]
+        },
+        {
+          "name": "Instrumental",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "Aaug", "position": 3 },
+                { "chord": "A6", "position": 8 },
+                { "chord": "A7", "position": 11 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 2 },
+                { "chord": "A", "position": 5 },
+                { "chord": "A", "position": 7 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "Aaug", "position": 2 },
+                { "chord": "A6", "position": 7 },
+                { "chord": "A7", "position": 10 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 2 },
+                { "chord": "A", "position": 5 },
+                { "chord": "A", "position": 7 }
+              ],
+              "lyric": ""
+            }
+          ]
+        },
+        {
+          "name": "Chorus 3",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 14 },
+                { "chord": "A", "position": 32 }
+              ],
+              "lyric": "My beating heart belongs to you"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 16 },
+                { "chord": "A", "position": 36 }
+              ],
+              "lyric": "I walked for miles 'til I found you"
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 15 }
+              ],
+              "lyric": "I'm here to honor you"
+            },
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "A/G", "position": 6 },
+                { "chord": "A/F#", "position": 12 },
+                { "chord": "A/E", "position": 19 },
+                { "chord": "D", "position": 33 }
+              ],
+              "lyric": "If I lose everything in the fire"
+            },
+            {
+              "chords": [
+                { "chord": "Dm", "position": 8 },
+                { "chord": "A", "position": 28 }
+              ],
+              "lyric": "Did I ever make it through?"
+            }
+          ]
+        },
+        {
+          "name": "Outro",
+          "lines": [
+            {
+              "chords": [
+                { "chord": "A", "position": 0 },
+                { "chord": "Aaug", "position": 3 },
+                { "chord": "A6", "position": 8 },
+                { "chord": "A7", "position": 11 }
+              ],
+              "lyric": ""
+            },
+            {
+              "chords": [
+                { "chord": "D", "position": 0 },
+                { "chord": "Dm", "position": 2 },
+                { "chord": "A", "position": 5 }
+              ],
+              "lyric": ""
+            }
+          ]
+        }
+      ]
+    },
+    "guitarTab": null
+  }
+  ]
