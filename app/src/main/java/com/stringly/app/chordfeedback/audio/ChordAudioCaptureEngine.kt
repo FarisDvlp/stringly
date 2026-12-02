@@ -166,10 +166,11 @@ class ChordAudioCaptureEngine {
                 return
             }
 
-            if (captureRequested.get() || captureJob?.isActive == true) {
+            if (captureRequested.get()) {
                 return
             }
 
+            val previousJob = captureJob
             activeSessionId += 1L
             val sessionId = activeSessionId
             captureRequested.set(true)
@@ -179,7 +180,14 @@ class ChordAudioCaptureEngine {
             )
 
             captureJob = captureScope.launch {
-                runCaptureLoop(sessionId)
+                if (previousJob != null && previousJob.isActive) {
+                    previousJob.join()
+                }
+                if (isSessionActive(sessionId)) {
+                    runCaptureLoop(sessionId)
+                } else {
+                    finishSession(sessionId)
+                }
             }
         }
     }

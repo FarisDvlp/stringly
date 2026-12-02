@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
+import com.stringly.app.chordfeedback.progress.LearnedChordsManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,6 +47,10 @@ fun ProfileScreen(
     var skillLevel by remember { mutableStateOf("Intermediate") }
     var mainGuitar by remember { mutableStateOf("Fender Player Stratocaster") }
     var mainAmp by remember { mutableStateOf("Boss Katana 50") }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val learnedChordsRepo = remember(context) { LearnedChordsManager.getInstance(context) }
+    val learnedChords by learnedChordsRepo.learnedChords.collectAsState()
 
     var userJamPostsCount by remember { mutableIntStateOf(0) }
 
@@ -268,28 +273,41 @@ fun ProfileScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        ActivityStatTile(
-                            count = "5",
-                            label = "Songs",
-                            modifier = Modifier.weight(1f),
-                            onClick = { onNavigateTo("tabs") }
-                        )
-                        ActivityStatTile(
-                            count = "4",
-                            label = "Setups",
-                            modifier = Modifier.weight(1f),
-                            onClick = { onNavigateTo("pedalboard") }
-                        )
-                        ActivityStatTile(
-                            count = "$userJamPostsCount",
-                            label = "Jam Posts",
-                            modifier = Modifier.weight(1f),
-                            onClick = { onNavigateTo("jam-spot") }
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            ActivityStatTile(
+                                count = "${learnedChords.size}",
+                                label = "Chords Learned",
+                                modifier = Modifier.weight(1f),
+                                onClick = { onNavigateTo("chords") }
+                            )
+                            ActivityStatTile(
+                                count = "5",
+                                label = "Songs",
+                                modifier = Modifier.weight(1f),
+                                onClick = { onNavigateTo("tabs") }
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            ActivityStatTile(
+                                count = "4",
+                                label = "Setups",
+                                modifier = Modifier.weight(1f),
+                                onClick = { onNavigateTo("pedalboard") }
+                            )
+                            ActivityStatTile(
+                                count = "$userJamPostsCount",
+                                label = "Jam Posts",
+                                modifier = Modifier.weight(1f),
+                                onClick = { onNavigateTo("jam-spot") }
+                            )
+                        }
                     }
                 }
             }
@@ -384,7 +402,6 @@ fun ProfileScreen(
                 }
             }
 
-            val context = androidx.compose.ui.platform.LocalContext.current
             val isDebugBuild = remember(context) {
                 (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
             }
