@@ -10,18 +10,33 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.stringly.app.chordfeedback.audio.ChordReferencePlayer
+import com.stringly.app.chordfeedback.audio.ReferencePlaybackStatus
+import com.stringly.app.chordfeedback.model.ChordDefinitions
+import com.stringly.app.chordfeedback.progress.LearnedChordsManager
 import com.stringly.app.chordlibrary.model.ChordLibraryCatalog
 import com.stringly.app.chordlibrary.model.ChordLibraryEntry
 import com.stringly.app.chordlibrary.model.ChordLibraryVoicing
+import com.stringly.app.ui.components.ChordTrainingBottomSheet
 import com.stringly.app.ui.components.GuitarFretboardDiagram
+import com.stringly.app.ui.theme.StageSuccess
 
 /**
  * Formats chord and root display names to consistently use Sharp (#) notation in the UI.
@@ -36,6 +51,32 @@ private fun formatSharpDisplay(text: String): String {
 
 @Composable
 fun ChordsScreen() {
+    val context = LocalContext.current.applicationContext
+    val learnedChordsRepo = remember(context) { LearnedChordsManager.getInstance(context) }
+    val learnedChords by learnedChordsRepo.learnedChords.collectAsState()
+
+    val referencePlayer = remember(context) { ChordReferencePlayer(context) }
+    val playbackState by referencePlayer.playbackState.collectAsState()
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, referencePlayer) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                referencePlayer.stop()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    DisposableEffect(referencePlayer) {
+        onDispose {
+            referencePlayer.release()
+        }
+    }
+
     var selectedSection by remember { mutableStateOf("C") }
 
     val subRoots = remember(selectedSection) {
@@ -70,6 +111,24 @@ fun ChordsScreen() {
             ?: ChordLibraryCatalog.ENTRIES.first()
     }
 
+    // Supported training scope: A-G Major chords only
+    val supportedChordDef = remember(activeEntry.id) {
+        if (activeEntry.qualityId == "MAJOR") {
+            ChordDefinitions.getChordByRoot(activeEntry.root)
+        } else {
+            null
+        }
+    }
+
+    val activeLearnedRecord = learnedChords[activeEntry.id]
+
+    // Stop reference playback when switching chords
+    LaunchedEffect(activeEntry.id) {
+        referencePlayer.stop()
+    }
+
+    var showTrainingSheet by remember { mutableStateOf(false) }
+
     // Manual Revision 1 Preserved: Default voicing selection matches activeEntry.defaultVoicingId
     var selectedVoicingIndex by remember(activeEntry.id) {
         mutableIntStateOf(
@@ -94,11 +153,43 @@ fun ChordsScreen() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Header
-        Text(
-            text = "Chord Library",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Chord Library",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = if (learnedChords.isNotEmpty()) StageSuccess.copy(alpha = 0.14f)
+                else MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = if (learnedChords.isNotEmpty()) StageSuccess
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = "${learnedChords.size}/${ChordDefinitions.SEVEN_MAJOR_CHORDS.size} Learned",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (learnedChords.isNotEmpty()) StageSuccess
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
 
         // 1. Main A-G Section Selector
         Row(
@@ -108,19 +199,30 @@ fun ChordsScreen() {
         ) {
             ChordLibraryCatalog.MAIN_SECTIONS.forEach { section ->
                 val isSelected = section == selectedSection
-                Surface(
-                    shape = CircleShape,
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clickable { selectedSection = section }
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = section,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                val isSectionMajorLearned = learnedChords.containsKey("${section}_MAJOR")
+                Box(contentAlignment = Alignment.TopEnd) {
+                    Surface(
+                        shape = CircleShape,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clickable { selectedSection = section }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = section,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                    if (isSectionMajorLearned) {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(StageSuccess)
                         )
                     }
                 }
@@ -170,7 +272,10 @@ fun ChordsScreen() {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         Text(
                             text = formatSharpDisplay(activeEntry.fullName),
                             style = MaterialTheme.typography.headlineMedium,
@@ -182,6 +287,32 @@ fun ChordsScreen() {
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+
+                    if (activeLearnedRecord != null) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = StageSuccess.copy(alpha = 0.16f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = "Learned",
+                                    tint = StageSuccess,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = "Learned • ${activeLearnedRecord.bestScore}%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = StageSuccess
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -246,6 +377,88 @@ fun ChordsScreen() {
                         }
                     }
                 }
+
+                // Action Bar: Play Reference + Train Chord (A-G Major) or Coming Soon state
+                if (supportedChordDef != null) {
+                    val isPlayingThisChord =
+                        (playbackState.status == ReferencePlaybackStatus.PLAYING ||
+                                playbackState.status == ReferencePlaybackStatus.PREPARING) &&
+                                playbackState.chord?.rootNote == supportedChordDef.rootNote
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                if (isPlayingThisChord) {
+                                    referencePlayer.stop()
+                                } else {
+                                    referencePlayer.playReference(supportedChordDef)
+                                }
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = if (isPlayingThisChord) Icons.Default.Stop else Icons.Default.PlayArrow,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = if (isPlayingThisChord) "Stop" else "Play Reference",
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1
+                            )
+                        }
+
+                        Button(
+                            onClick = {
+                                referencePlayer.stop()
+                                showTrainingSheet = true
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.GraphicEq,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Train Chord",
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                } else {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Schedule,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "Training coming soon (A–G Major)",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -259,6 +472,7 @@ fun ChordsScreen() {
 
         currentRootEntries.forEach { entry ->
             val isCurrent = entry.qualityId == activeEntry.qualityId
+            val entryLearned = learnedChords[entry.id]
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -278,13 +492,30 @@ fun ChordsScreen() {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Text(
                                 text = formatSharpDisplay(entry.fullName),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
+                            if (entryLearned != null) {
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = StageSuccess.copy(alpha = 0.16f)
+                                ) {
+                                    Text(
+                                        text = "Learned",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = StageSuccess,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
                         }
                         Text(
                             text = "Formula: ${entry.formula} • ${entry.voicings.size} Shapes",
@@ -296,18 +527,38 @@ fun ChordsScreen() {
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surface),
+                            .background(
+                                if (entryLearned != null) StageSuccess.copy(alpha = 0.14f)
+                                else MaterialTheme.colorScheme.surface
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.MusicNote,
+                            imageVector = if (entryLearned != null) Icons.Default.CheckCircle else Icons.Default.MusicNote,
                             contentDescription = "Select ${entry.fullName}",
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = if (entryLearned != null) StageSuccess else MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
         }
+    }
+
+    if (showTrainingSheet && supportedChordDef != null) {
+        ChordTrainingBottomSheet(
+            chordDefinition = supportedChordDef,
+            libraryEntry = activeEntry,
+            voicing = currentVoicing,
+            existingLearnedRecord = activeLearnedRecord,
+            onChordPassed = { score ->
+                learnedChordsRepo.recordChordAttempt(
+                    chordId = activeEntry.id,
+                    chordSymbol = activeEntry.symbol,
+                    score = score
+                )
+            },
+            onDismiss = { showTrainingSheet = false }
+        )
     }
 }

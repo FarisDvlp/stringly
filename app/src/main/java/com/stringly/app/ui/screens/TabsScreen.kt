@@ -19,13 +19,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import com.stringly.app.chordfeedback.model.ChordDefinitions
+import com.stringly.app.chordfeedback.progress.LearnedChordsManager
 import com.stringly.app.musicchord.autoscroll.AutoScrollController
 import com.stringly.app.musicchord.autoscroll.AutoScrollState
 import com.stringly.app.musicchord.model.ChordLine
 import com.stringly.app.musicchord.model.Song
 import com.stringly.app.musicchord.model.TransposedSong
+import com.stringly.app.musicchord.readiness.SongChordReadiness
+import com.stringly.app.musicchord.readiness.SongReadiness
 import com.stringly.app.musicchord.repository.SongRepositoryImpl
 import com.stringly.app.musicchord.transpose.ChordTransposer
 import com.stringly.app.ui.theme.AmberGold
@@ -35,6 +42,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
+private enum class ReadinessFilterMode {
+    NONE,
+    CAN_PLAY,
+    ALMOST_READY
+}
+
 @Composable
 fun TabsScreen(
     onOpenPedalboard: () -> Unit = {}
@@ -43,6 +56,14 @@ fun TabsScreen(
 
     val repository = remember(context) {
         SongRepositoryImpl(context)
+    }
+
+    val learnedChordsRepo = remember(context) {
+        LearnedChordsManager.getInstance(context)
+    }
+    val learnedChords by learnedChordsRepo.learnedChords.collectAsState()
+    val learnedChordSymbols = remember(learnedChords) {
+        learnedChords.values.map { it.chordSymbol }.toSet()
     }
 
     val scope = rememberCoroutineScope()
@@ -67,6 +88,10 @@ fun TabsScreen(
 
     var selectedDifficulty by remember {
         mutableStateOf("All")
+    }
+
+    var readinessFilterMode by remember {
+        mutableStateOf(ReadinessFilterMode.NONE)
     }
 
     var songs by remember {
@@ -195,43 +220,62 @@ fun TabsScreen(
         .split(Regex("\\s+"))
         .filter { it.isNotBlank() }
 
-    val filteredSongs = songs.filter { song ->
+    val songsWithReadiness = remember(songs, learnedChordSymbols) {
+        songs.map { song ->
+            song to SongChordReadiness.evaluateReadiness(song, learnedChordSymbols)
+        }
+    }
 
-        val matchesDifficulty =
-            selectedDifficulty == "All" ||
-                    normalizeDifficulty(song.difficulty) ==
-                    normalizeDifficulty(selectedDifficulty)
+    val filteredSongsWithReadiness = remember(
+        songsWithReadiness,
+        selectedDifficulty,
+        queryWords,
+        readinessFilterMode
+    ) {
+        val baseFiltered = songsWithReadiness.filter { (song, readiness) ->
+            val matchesDifficulty =
+                selectedDifficulty == "All" ||
+                        normalizeDifficulty(song.difficulty) ==
+                        normalizeDifficulty(selectedDifficulty)
 
-        val searchableText = buildString {
+            val searchableText = buildString {
+                append(song.title).append(" ")
+                append(song.artist).append(" ")
+                append(song.originalKey).append(" ")
+                append(song.tuning).append(" ")
+                append(song.capoLabel).append(" ")
+                append(song.difficulty).append(" ")
+                append(song.noCapoDifficulty.orEmpty()).append(" ")
 
-            append(song.title).append(" ")
-            append(song.artist).append(" ")
-            append(song.originalKey).append(" ")
-            append(song.tuning).append(" ")
-            append(song.capoLabel).append(" ")
-            append(song.difficulty).append(" ")
-            append(song.noCapoDifficulty.orEmpty()).append(" ")
-
-            song.chordSheet.sections.forEach { section ->
-
-                append(section.name).append(" ")
-
-                section.lines.forEach { line ->
-
-                    append(line.lyric).append(" ")
-
-                    line.chords.forEach { placement ->
-                        append(placement.chord).append(" ")
+                song.chordSheet.sections.forEach { section ->
+                    append(section.name).append(" ")
+                    section.lines.forEach { line ->
+                        append(line.lyric).append(" ")
+                        line.chords.forEach { placement ->
+                            append(placement.chord).append(" ")
+                        }
                     }
                 }
-            }
-        }.lowercase(Locale.ROOT)
+            }.lowercase(Locale.ROOT)
 
-        val matchesQuery = queryWords.all { word ->
-            searchableText.contains(word)
+            val matchesQuery = queryWords.all { word ->
+                searchableText.contains(word)
+            }
+
+            val matchesReadiness = when (readinessFilterMode) {
+                ReadinessFilterMode.NONE -> true
+                ReadinessFilterMode.CAN_PLAY -> readiness.canPlay
+                ReadinessFilterMode.ALMOST_READY -> !readiness.canPlay
+            }
+
+            matchesDifficulty && matchesQuery && matchesReadiness
         }
 
-        matchesDifficulty && matchesQuery
+        if (readinessFilterMode == ReadinessFilterMode.ALMOST_READY) {
+            SongChordReadiness.sortAlmostReady(baseFiltered)
+        } else {
+            baseFiltered
+        }
     }
 
     // ---------------------------------------------------------
@@ -242,7 +286,8 @@ fun TabsScreen(
 
         // PAGE 1: SONG CATALOG
         SongCatalogPage(
-            songs = filteredSongs,
+            songsWithReadiness = filteredSongsWithReadiness,
+            learnedChordsCount = learnedChordSymbols.size,
             searchQuery = searchQuery,
             onSearchQueryChange = {
                 searchQuery = it
@@ -251,6 +296,10 @@ fun TabsScreen(
             difficulties = difficulties,
             onDifficultyChange = {
                 selectedDifficulty = it
+            },
+            readinessFilterMode = readinessFilterMode,
+            onReadinessFilterChange = {
+                readinessFilterMode = it
             },
             onSongSelected = { song ->
 
@@ -270,6 +319,7 @@ fun TabsScreen(
 
             SongDetailPage(
                 transposedSong = activeTransposed,
+                learnedChordSymbols = learnedChordSymbols,
                 useRecommendedCapo = useRecommendedCapo,
                 transposeSemitones = transposeSemitones,
                 capoMenuExpanded = capoMenuExpanded,
@@ -350,12 +400,15 @@ fun TabsScreen(
 
 @Composable
 private fun SongCatalogPage(
-    songs: List<Song>,
+    songsWithReadiness: List<Pair<Song, SongReadiness>>,
+    learnedChordsCount: Int,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     selectedDifficulty: String,
     difficulties: List<String>,
     onDifficultyChange: (String) -> Unit,
+    readinessFilterMode: ReadinessFilterMode,
+    onReadinessFilterChange: (ReadinessFilterMode) -> Unit,
     onSongSelected: (Song) -> Unit
 ) {
 
@@ -421,13 +474,64 @@ private fun SongCatalogPage(
             singleLine = true
         )
 
-        // Difficulty filters
+        // Readiness & Difficulty filters
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            FilterChip(
+                selected = readinessFilterMode == ReadinessFilterMode.CAN_PLAY,
+                onClick = {
+                    onReadinessFilterChange(
+                        if (readinessFilterMode == ReadinessFilterMode.CAN_PLAY) {
+                            ReadinessFilterMode.NONE
+                        } else {
+                            ReadinessFilterMode.CAN_PLAY
+                        }
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                label = {
+                    Text(
+                        "Can Play",
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            )
+
+            FilterChip(
+                selected = readinessFilterMode == ReadinessFilterMode.ALMOST_READY,
+                onClick = {
+                    onReadinessFilterChange(
+                        if (readinessFilterMode == ReadinessFilterMode.ALMOST_READY) {
+                            ReadinessFilterMode.NONE
+                        } else {
+                            ReadinessFilterMode.ALMOST_READY
+                        }
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                label = {
+                    Text(
+                        "Almost Ready",
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            )
 
             difficulties.forEach { difficulty ->
 
@@ -447,12 +551,16 @@ private fun SongCatalogPage(
         }
 
         Text(
-            text = "Song Catalog",
+            text = when (readinessFilterMode) {
+                ReadinessFilterMode.CAN_PLAY -> "Songs You Can Play"
+                ReadinessFilterMode.ALMOST_READY -> "Almost Ready (Sorted by Chords Learned)"
+                ReadinessFilterMode.NONE -> "Song Catalog"
+            },
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        if (songs.isEmpty()) {
+        if (songsWithReadiness.isEmpty()) {
 
             Box(
                 modifier = Modifier
@@ -463,28 +571,54 @@ private fun SongCatalogPage(
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 ) {
 
+                    val emptyTitle = if (readinessFilterMode == ReadinessFilterMode.CAN_PLAY) {
+                        "No fully playable songs yet"
+                    } else {
+                        "No matching songs found"
+                    }
+
+                    val emptySubtitle = if (readinessFilterMode == ReadinessFilterMode.CAN_PLAY) {
+                        "You've learned $learnedChordsCount/${ChordDefinitions.SEVEN_MAJOR_CHORDS.size} A–G Major chords. " +
+                                "Current songs also include minor chords — check Almost Ready to see how close you are!"
+                    } else {
+                        "Try searching another song, artist, chord, or tuning."
+                    }
+
                     Text(
-                        text = "No matching songs found",
+                        text = emptyTitle,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Text(
-                        text = "Try searching another song, artist, chord, or tuning.",
+                        text = emptySubtitle,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    OutlinedButton(
-                        onClick = {
-                            onSearchQueryChange("")
-                            onDifficultyChange("All")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (readinessFilterMode == ReadinessFilterMode.CAN_PLAY) {
+                            Button(
+                                onClick = {
+                                    onReadinessFilterChange(ReadinessFilterMode.ALMOST_READY)
+                                }
+                            ) {
+                                Text("View Almost Ready")
+                            }
                         }
-                    ) {
-                        Text("Reset filters")
+                        OutlinedButton(
+                            onClick = {
+                                onSearchQueryChange("")
+                                onDifficultyChange("All")
+                                onReadinessFilterChange(ReadinessFilterMode.NONE)
+                            }
+                        ) {
+                            Text("Reset filters")
+                        }
                     }
                 }
             }
@@ -499,9 +633,9 @@ private fun SongCatalogPage(
             ) {
 
                 items(
-                    items = songs,
-                    key = { it.id }
-                ) { song ->
+                    items = songsWithReadiness,
+                    key = { it.first.id }
+                ) { (song, readiness) ->
 
                     val difficulty =
                         normalizeDifficulty(song.difficulty)
@@ -510,6 +644,13 @@ private fun SongCatalogPage(
                         "EASY" -> StageSuccess
                         "MED" -> AmberGold
                         else -> MaterialTheme.colorScheme.primary
+                    }
+
+                    val readinessColor = when {
+                        readiness.canPlay -> StageSuccess
+                        readiness.readinessRatio >= 0.5f -> AmberGold
+                        readiness.learnedCount > 0 -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
 
                     Card(
@@ -528,53 +669,110 @@ private fun SongCatalogPage(
                         )
                     ) {
 
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
 
-                                Text(
-                                    text = song.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+
+                                    Text(
+                                        text = song.title,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+
+                                    Text(
+                                        text = "${song.artist} • " +
+                                                "${song.tuning} • " +
+                                                "Key: ${song.originalKey} • " +
+                                                song.capoLabel,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+
+                                Spacer(
+                                    modifier = Modifier.width(8.dp)
                                 )
 
-                                Text(
-                                    text = "${song.artist} • " +
-                                            "${song.tuning} • " +
-                                            "Key: ${song.originalKey} • " +
-                                            song.capoLabel,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = difficultyColor.copy(alpha = 0.15f)
+                                ) {
+
+                                    Text(
+                                        text = song.difficulty.uppercase(Locale.ROOT),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = difficultyColor,
+                                        modifier = Modifier.padding(
+                                            horizontal = 8.dp,
+                                            vertical = 4.dp
+                                        )
+                                    )
+                                }
                             }
 
-                            Spacer(
-                                modifier = Modifier.width(8.dp)
-                            )
-
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = difficultyColor.copy(alpha = 0.15f)
+                            // Chord readiness badge row
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = readinessColor.copy(alpha = 0.14f)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(
+                                            horizontal = 8.dp,
+                                            vertical = 4.dp
+                                        ),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (readiness.canPlay) Icons.Default.CheckCircle
+                                            else Icons.Default.MusicNote,
+                                            contentDescription = null,
+                                            tint = readinessColor,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                        Text(
+                                            text = readiness.badgeLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = readinessColor
+                                        )
+                                    }
+                                }
 
-                                Text(
-                                    text = song.difficulty.uppercase(Locale.ROOT),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = difficultyColor,
-                                    modifier = Modifier.padding(
-                                        horizontal = 8.dp,
-                                        vertical = 4.dp
+                                if (readinessFilterMode == ReadinessFilterMode.ALMOST_READY &&
+                                    readiness.missingChords.isNotEmpty()
+                                ) {
+                                    val previewMissing = readiness.missingChords.take(3).joinToString(", ")
+                                    val suffix = if (readiness.missingChords.size > 3) "…" else ""
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Needs: $previewMissing$suffix",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.End,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
-                                )
+                                }
                             }
                         }
                     }
@@ -591,6 +789,7 @@ private fun SongCatalogPage(
 @Composable
 private fun SongDetailPage(
     transposedSong: TransposedSong,
+    learnedChordSymbols: Set<String>,
     useRecommendedCapo: Boolean,
     transposeSemitones: Int,
     capoMenuExpanded: Boolean,
@@ -916,21 +1115,36 @@ private fun SongDetailPage(
             ) {
 
                 activeChords.forEach { chord ->
+                    val normalizedChord = SongChordReadiness.normalizeSongChordSymbol(chord)
+                    val isLearned = normalizedChord in learnedChordSymbols
 
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = if (isLearned) StageSuccess.copy(alpha = 0.15f)
+                        else MaterialTheme.colorScheme.surfaceVariant
                     ) {
-
-                        Text(
-                            text = chord,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                        Row(
                             modifier = Modifier.padding(
                                 horizontal = 10.dp,
                                 vertical = 5.dp
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (isLearned) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = "Learned",
+                                    tint = StageSuccess,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                            }
+                            Text(
+                                text = chord,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isLearned) StageSuccess else MaterialTheme.colorScheme.primary
                             )
-                        )
+                        }
                     }
                 }
             }
